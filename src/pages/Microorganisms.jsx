@@ -1,16 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, RotateCcw, LayoutGrid, List, Loader2 } from 'lucide-react';
-import { getMicroorganisms } from '../services/api';
-import { DEMO_ORGANISMS, ORGANISM_CATEGORIES } from '../data/demoData';
+import { ArrowRight, RotateCcw, LayoutGrid, List, Loader2, AlertTriangle } from 'lucide-react';
+import { fetchLiveMicroorganisms, REAL_API_BASE_URL } from '../services/realDataApi';
 import PageHeader from '../components/PageHeader';
-import DemoDataBanner from '../components/DemoDataBanner';
+import LiveDataBar from '../components/LiveDataBar';
 import SearchBar from '../components/SearchBar';
 import StatusBadge from '../components/StatusBadge';
 import SusceptibilityBar from '../components/SusceptibilityBar';
 import DataTable from '../components/DataTable';
 
-const ALPHABET = ['All', 'E', 'K', 'P', 'S'];
+const ALPHABET = ['All', 'E', 'K', 'S'];
 
 export default function Microorganisms() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -18,33 +17,27 @@ export default function Microorganisms() {
 
   const [search, setSearch] = useState(searchParams.get('q') || '');
   const [letter, setLetter] = useState('all');
-  const [category, setCategory] = useState('all');
   const [gram, setGram] = useState('all');
-  const [sortBy, setSortBy] = useState('name');
   const [viewMode, setViewMode] = useState('grid');
-  const [organisms, setOrganisms] = useState([]);
+  const [payload, setPayload] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const paramQ = searchParams.get('q');
-    if (paramQ !== null && paramQ !== search) {
-      setSearch(paramQ);
-    }
-  }, [searchParams]);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    getMicroorganisms({ search, letter, category, gram })
+    fetchLiveMicroorganisms({ search, letter, gram })
       .then((res) => {
         if (active) {
-          setOrganisms(res);
+          setPayload(res);
           setError(null);
         }
       })
       .catch((err) => {
-        if (active) setError(err.message || 'Unable to load microorganisms.');
+        if (active) {
+          setError(`Live API unavailable at ${REAL_API_BASE_URL} (${err.message})`);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -52,40 +45,26 @@ export default function Microorganisms() {
     return () => {
       active = false;
     };
-  }, [search, letter, category, gram]);
+  }, [search, letter, gram, reloadKey]);
 
-  const suggestions = DEMO_ORGANISMS.filter((org) => {
-    const q = search.trim().toLowerCase();
-    if (!q) return false;
-    return (
-      org.scientificName.toLowerCase().includes(q) ||
-      org.commonName.toLowerCase().includes(q) ||
-      org.code.toLowerCase().includes(q)
-    );
-  }).map((org) => ({
+  const organisms = payload?.microorganisms || [];
+
+  const suggestions = organisms.map((org) => ({
     id: org.id,
-    label: org.scientificName,
+    label: org.scientific_name,
     meta: org.code,
   }));
-
-  const sortedOrganisms = [...organisms].sort((a, b) => {
-    if (sortBy === 'records') return b.demoAstCount - a.demoAstCount;
-    if (sortBy === 'resistance') return b.demoResistantPct - a.demoResistantPct;
-    return a.scientificName.localeCompare(b.scientificName);
-  });
 
   const handleReset = () => {
     setSearch('');
     setLetter('all');
-    setCategory('all');
     setGram('all');
-    setSortBy('name');
     setSearchParams({});
   };
 
   const tableColumns = [
     {
-      key: 'scientificName',
+      key: 'scientific_name',
       label: 'Scientific Name',
       sortable: true,
       render: (org) => (
@@ -94,41 +73,58 @@ export default function Microorganisms() {
             to={`/microorganisms/${org.id}`}
             className="font-semibold italic text-[#0F2942] hover:text-teal-700"
           >
-            {org.scientificName}
+            {org.scientific_name}
           </Link>
           <p className="text-xs text-slate-500">
-            {org.code} · {org.taxonomy.family}
+            {org.code} · {org.date_range}
           </p>
         </div>
       ),
     },
-    { key: 'category', label: 'Category', sortable: true },
     {
-      key: 'gramStain',
+      key: 'gram_stain',
       label: 'Gram Stain',
-      render: (org) => <StatusBadge label={org.gramStain} />,
+      render: (org) => <StatusBadge label={org.gram_stain} />,
     },
     {
-      key: 'demoAstCount',
-      label: 'Demo AST',
+      key: 'total_records',
+      label: 'AST Records',
       sortable: true,
       align: 'right',
       render: (org) => (
         <span className="font-mono-data text-xs font-semibold">
-          {org.demoAstCount.toLocaleString()}
+          {org.total_records.toLocaleString()}
         </span>
       ),
     },
     {
-      key: 'demoSusceptiblePct',
-      label: 'Susceptible %',
+      key: 'unique_isolates',
+      label: 'Unique Isolates',
+      sortable: true,
+      align: 'right',
+      render: (org) => (
+        <span className="font-mono-data text-xs text-slate-700">
+          {org.unique_isolates.toLocaleString()}
+        </span>
+      ),
+    },
+    {
+      key: 'india_records',
+      label: 'India Records',
       sortable: true,
       align: 'right',
       render: (org) => (
         <span className="font-mono-data text-xs font-semibold text-teal-700">
-          {org.demoSusceptiblePct}%
+          {org.india_records.toLocaleString()}
         </span>
       ),
+    },
+    {
+      key: 'country_count',
+      label: 'Countries',
+      sortable: true,
+      align: 'right',
+      render: (org) => <span className="font-mono-data text-xs">{org.country_count}</span>,
     },
     {
       key: 'action',
@@ -146,24 +142,19 @@ export default function Microorganisms() {
     },
   ];
 
-  const hasFilters =
-    search.trim() !== '' || letter !== 'all' || category !== 'all' || gram !== 'all';
-
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Microorganism Search"
-        title="Microorganisms Directory"
-        description="Search by scientific name with live suggestions, filter alphabetically or by organism category, and open individual reference profiles."
+        eyebrow="Live Pathogen Directory"
+        title="Microorganisms"
+        description="Real laboratory-confirmed AST microorganism records retrieved from the central BV-BRC data layer. Counts reflect only verified imported records — no invented isolate numbers."
         actions={
           <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                viewMode === 'grid'
-                  ? 'bg-[#0F2942] text-white'
-                  : 'text-slate-600 hover:bg-slate-50'
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold ${
+                viewMode === 'grid' ? 'bg-[#0F2942] text-white' : 'text-slate-600'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -172,10 +163,8 @@ export default function Microorganisms() {
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                viewMode === 'table'
-                  ? 'bg-[#0F2942] text-white'
-                  : 'text-slate-600 hover:bg-slate-50'
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold ${
+                viewMode === 'table' ? 'bg-[#0F2942] text-white' : 'text-slate-600'
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -185,12 +174,18 @@ export default function Microorganisms() {
         }
       />
 
-      <DemoDataBanner compact />
+      <LiveDataBar
+        lastUpdated={payload?.last_updated}
+        recordCount={payload?.total_ast_records}
+        sourceLabel="BV-BRC (Laboratory Method)"
+        categoryLabel="Actual laboratory AST phenotype"
+        onRefreshed={() => setReloadKey((k) => k + 1)}
+      />
 
       {/* Search & Filters */}
       <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,41,66,0.03)]">
         <div className="grid gap-3 md:grid-cols-12">
-          <div className="md:col-span-5">
+          <div className="md:col-span-6">
             <SearchBar
               value={search}
               onChange={setSearch}
@@ -200,60 +195,31 @@ export default function Microorganisms() {
               ariaLabel="Search microorganisms"
             />
           </div>
-          <div className="md:col-span-3">
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              aria-label="Filter by organism category"
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-            >
-              <option value="all">All Categories</option>
-              {ORGANISM_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="md:col-span-2">
+          <div className="md:col-span-4">
             <select
               value={gram}
               onChange={(e) => setGram(e.target.value)}
               aria-label="Filter by Gram stain"
               className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
             >
-              <option value="all">All Gram</option>
+              <option value="all">All Gram Stains</option>
               <option value="Gram-negative">Gram-negative</option>
               <option value="Gram-positive">Gram-positive</option>
             </select>
           </div>
-          <div className="md:col-span-2 flex gap-2">
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Sort microorganisms"
-              className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2.5 text-sm text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+          <div className="md:col-span-2 flex justify-end">
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
-              <option value="name">Sort: A–Z</option>
-              <option value="records">Most AST</option>
-              <option value="resistance">Highest R%</option>
-            </select>
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={handleReset}
-                className="inline-flex shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white px-2.5 text-slate-600 hover:bg-slate-50 hover:text-[#0F2942]"
-                title="Reset filters"
-                aria-label="Reset filters"
-              >
-                <RotateCcw className="h-4 w-4" />
-              </button>
-            )}
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </button>
           </div>
         </div>
 
-        {/* Alphabetical Filter */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
               Alphabetical:
@@ -266,10 +232,10 @@ export default function Microorganisms() {
                   key={ch}
                   type="button"
                   onClick={() => setLetter(value)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
                     active
                       ? 'bg-[#0F2942] text-white'
-                      : 'border border-slate-200 bg-white text-slate-600 hover:border-teal-400 hover:text-[#0F2942]'
+                      : 'border border-slate-200 bg-white text-slate-600 hover:border-teal-400'
                   }`}
                 >
                   {ch}
@@ -278,84 +244,102 @@ export default function Microorganisms() {
             })}
           </div>
           <span className="text-xs text-slate-500">
-            Showing <strong className="text-[#0F2942]">{sortedOrganisms.length}</strong>{' '}
-            microorganism{sortedOrganisms.length === 1 ? '' : 's'}
+            Showing <strong className="text-[#0F2942]">{organisms.length}</strong> organism
+            {organisms.length === 1 ? '' : 's'} ·{' '}
+            <strong className="font-mono-data text-[#0F2942]">
+              {(payload?.total_ast_records || 0).toLocaleString()}
+            </strong>{' '}
+            real AST records
           </span>
         </div>
       </div>
 
-      {/* Results */}
       {loading ? (
         <div className="flex h-48 items-center justify-center gap-2 text-sm text-slate-500">
-          <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
-          Searching microorganisms…
+          <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
+          Loading live microorganism records…
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
-          {error}
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+          <span>{error}</span>
         </div>
-      ) : sortedOrganisms.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-          <p className="text-base font-semibold text-[#0F2942]">No microorganisms matched</p>
-          <p className="mt-1 text-sm text-slate-500">
-            Try clearing your alphabetical or category filter.
-          </p>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#0F2942] px-4 py-2 text-sm font-semibold text-white hover:bg-[#163A5C]"
-          >
-            <RotateCcw className="h-4 w-4" />
-            Reset Filters
-          </button>
+      ) : organisms.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
+          No microorganisms match your filters.
         </div>
       ) : viewMode === 'grid' ? (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {sortedOrganisms.map((org) => (
+          {organisms.map((org) => (
             <article
               key={org.id}
               className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,41,66,0.03)] transition-all hover:border-teal-400 hover:shadow-[0_6px_18px_rgba(15,41,66,0.07)]"
             >
               <div className="flex items-start justify-between gap-2">
-                <span className="rounded bg-[#F2F6FA] px-2 py-0.5 font-mono-data text-[11px] font-semibold text-[#0F2942]">
+                <span className="rounded bg-[#0F2942] px-2 py-0.5 font-mono-data text-[11px] font-semibold text-teal-300">
                   {org.code}
                 </span>
                 <div className="flex flex-wrap justify-end gap-1.5">
-                  <StatusBadge label={org.gramStain} />
+                  <StatusBadge label={org.gram_stain} />
                   <StatusBadge label={org.category} variant="neutral" />
                 </div>
               </div>
 
               <h3 className="mt-3 text-lg font-bold italic text-[#0F2942]">
-                {org.scientificName}
+                {org.scientific_name}
               </h3>
               <p className="text-xs text-slate-500">
-                Family {org.taxonomy.family} · {org.morphology}
+                Collection range: <span className="font-mono-data">{org.date_range}</span> ·{' '}
+                {org.country_count} countries
               </p>
 
               <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">
                 {org.description}
               </p>
 
+              <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-slate-100 bg-slate-50 p-2.5 text-center text-xs">
+                <div>
+                  <p className="font-mono-data font-bold text-[#0F2942]">
+                    {org.total_records.toLocaleString()}
+                  </p>
+                  <p className="text-[10px] text-slate-500">AST Rows</p>
+                </div>
+                <div>
+                  <p className="font-mono-data font-bold text-teal-700">
+                    {org.india_records.toLocaleString()}
+                  </p>
+                  <p className="text-[10px] text-slate-500">India</p>
+                </div>
+                <div>
+                  <p className="font-mono-data font-bold text-slate-700">
+                    {org.mic_records.toLocaleString()}
+                  </p>
+                  <p className="text-[10px] text-slate-500">With MIC</p>
+                </div>
+              </div>
+
               <div className="mt-4 border-t border-slate-100 pt-3.5">
                 <div className="mb-1.5 flex items-center justify-between text-[11px] text-slate-500">
-                  <span>Demo S / I / R</span>
-                  <span className="font-mono-data font-semibold text-[#0F2942]">
-                    {org.demoAstCount.toLocaleString()} AST records
-                  </span>
+                  <span>Actual Lab S / I / R</span>
+                  <span>{org.unique_isolates.toLocaleString()} isolates</span>
                 </div>
                 <SusceptibilityBar
-                  s={org.demoSusceptiblePct}
-                  i={org.demoIntermediatePct}
-                  r={org.demoResistantPct}
+                  s={org.susceptible_pct}
+                  i={org.intermediate_pct}
+                  r={org.resistant_pct}
                   showLabels
                 />
+                {org.not_available > 0 && (
+                  <p className="mt-1 text-[10px] text-slate-400">
+                    Excludes {org.not_available} &quot;Not available&quot; records from % calculation
+                  </p>
+                )}
 
                 <Link
                   to={`/microorganisms/${org.id}`}
-                  className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#163A5C]"
+                  className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#163A5C]"
                 >
-                  <span>View Profile</span>
+                  <span>Inspect AST Profile</span>
                   <ArrowRight className="h-3.5 w-3.5 text-teal-300" />
                 </Link>
               </div>
@@ -363,7 +347,7 @@ export default function Microorganisms() {
           ))}
         </div>
       ) : (
-        <DataTable columns={tableColumns} rows={sortedOrganisms} initialSortKey="scientificName" pageSize={10} />
+        <DataTable columns={tableColumns} rows={organisms} initialSortKey="total_records" initialSortDir="desc" pageSize={10} />
       )}
     </div>
   );

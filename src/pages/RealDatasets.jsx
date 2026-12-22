@@ -33,11 +33,13 @@ import {
   fetchWhoGlass,
   fetchCdcMic,
   fetchMlEvaluation,
+  triggerMlRetrain,
   runMlPrediction,
   getDownloadUrl,
   REAL_API_BASE_URL,
 } from '../services/realDataApi';
 import PageHeader from '../components/PageHeader';
+import LiveDataBar from '../components/LiveDataBar';
 import ChartCard from '../components/ChartCard';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
@@ -104,9 +106,11 @@ export default function RealDatasets() {
   const [predResult, setPredResult] = useState(null);
   const [predLoading, setPredLoading] = useState(false);
   const [predError, setPredError] = useState(null);
+  const [retraining, setRetraining] = useState(false);
+  const [retrainMsg, setRetrainMsg] = useState(null);
 
-  useEffect(() => {
-    fetchRealDatasetSummary()
+  const reloadSummary = () => {
+    return fetchRealDatasetSummary()
       .then((res) => {
         setSummary(res);
         setBackendError(null);
@@ -117,7 +121,25 @@ export default function RealDatasets() {
         );
       })
       .finally(() => setLoadingInit(false));
+  };
+
+  useEffect(() => {
+    reloadSummary();
   }, []);
+
+  const handleRetrain = async () => {
+    setRetraining(true);
+    setRetrainMsg(null);
+    try {
+      const res = await triggerMlRetrain();
+      setMlEval(res.evaluation);
+      setRetrainMsg(`Retrained cleanly — best model: ${res.evaluation.best_model}`);
+    } catch (err) {
+      setRetrainMsg(`Retrain failed: ${err.response?.data?.detail || err.message}`);
+    } finally {
+      setRetraining(false);
+    }
+  };
 
   useEffect(() => {
     if (!summary || activeTab !== 'ast') return;
@@ -213,6 +235,15 @@ export default function RealDatasets() {
         eyebrow="Authentic Public Datasets & ML"
         title="Real AST Data, Sources & Predictor"
         description="Strictly separated authentic datasets: actual BV-BRC laboratory AST phenotypes, CARD v4.0.2 resistance genes, CDC reference MIC distributions, WHO GLASS country indicators, and leak-free ML predictions."
+      />
+
+      {/* Live Data Bar + Refresh Control */}
+      <LiveDataBar
+        lastUpdated={summary.last_updated}
+        recordCount={val.total_real_ast_observations}
+        sourceLabel="BV-BRC · NCBI · CDC · WHO GLASS · CARD · AMRnet · ICMR"
+        categoryLabel="5-category strict separation"
+        onRefreshed={reloadSummary}
       />
 
       {/* Category Separation Banner */}
@@ -536,6 +567,61 @@ export default function RealDatasets() {
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div className="border-b border-slate-100 px-5 py-4">
               <h3 className="text-base font-bold text-[#0F2942]">
+                Live Connector Sync Status (All 7 Sources incl. AMRnet &amp; ICMR)
+              </h3>
+              <p className="text-xs text-slate-500">
+                Shows last retrieval timestamp, update cadence, cached counts, and access notes
+              </p>
+            </div>
+            <div className="custom-scrollbar overflow-x-auto">
+              <table className="w-full min-w-[920px] text-left text-xs">
+                <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th className="px-4 py-3">Connector</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Category</th>
+                    <th className="px-4 py-3 text-right">Cached</th>
+                    <th className="px-4 py-3">Update Cadence</th>
+                    <th className="px-4 py-3">Notes</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {(summary.sync_status || []).map((c) => (
+                    <tr key={c.source_id} className="hover:bg-slate-50/60">
+                      <td className="px-4 py-3">
+                        <a href={c.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-[#0F2942] hover:text-teal-700">
+                          {c.source_name} <ExternalLink className="h-3 w-3" />
+                        </a>
+                        <p className="font-mono-data text-[10px] text-slate-400">{c.last_retrieval_timestamp?.slice(0, 19).replace('T', ' ')} UTC</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge
+                          label={c.status}
+                          variant={
+                            c.status === 'connected' || c.status === 'available'
+                              ? 'teal'
+                              : c.status === 'restricted'
+                                ? 'Reserve'
+                                : 'Watch'
+                          }
+                        />
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">{c.record_category}</td>
+                      <td className="px-4 py-3 text-right font-mono-data font-semibold">
+                        {Number(c.records_cached || 0).toLocaleString()}
+                      </td>
+                      <td className="px-4 py-3 text-slate-500">{c.update_cadence}</td>
+                      <td className="px-4 py-3 max-w-[260px] text-slate-600">{c.access_notes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <div className="border-b border-slate-100 px-5 py-4">
+              <h3 className="text-base font-bold text-[#0F2942]">
                 Dataset Source Transparency Registry (All 7 Official Sources)
               </h3>
             </div>
@@ -800,10 +886,26 @@ export default function RealDatasets() {
             <>
               <div className="grid gap-6 lg:grid-cols-12">
                 <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7">
-                  <div className="mb-3 flex items-center justify-between">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-base font-bold text-[#0F2942]">Model Comparison</h3>
-                    <StatusBadge label={`Best: ${mlEval.best_model}`} variant="teal" />
+                    <div className="flex items-center gap-2">
+                      <StatusBadge label={`Best: ${mlEval.best_model}`} variant="teal" />
+                      <button
+                        type="button"
+                        onClick={handleRetrain}
+                        disabled={retraining}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-[#0F2942] hover:border-teal-400 hover:bg-teal-50 disabled:opacity-50"
+                      >
+                        {retraining && <Loader2 className="h-3 w-3 animate-spin" />}
+                        {retraining ? 'Retraining…' : 'Retrain Model'}
+                      </button>
+                    </div>
                   </div>
+                  {retrainMsg && (
+                    <p className="mb-3 rounded-lg bg-teal-50 px-3 py-2 text-xs font-medium text-teal-900">
+                      {retrainMsg}
+                    </p>
+                  )}
                   <div className="custom-scrollbar overflow-x-auto">
                     <table className="w-full min-w-[540px] text-left text-xs">
                       <thead className="bg-slate-50 text-[11px] font-semibold uppercase text-slate-500">

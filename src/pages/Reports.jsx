@@ -1,342 +1,321 @@
 import React, { useEffect, useState } from 'react';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { FileText, Download, FileDown, Check, Loader2 } from 'lucide-react';
-import { getReports } from '../services/api';
-import { DEMO_AST_RECORDS, DEMO_ORGANISMS, DEMO_LABORATORIES } from '../data/demoData';
+import { Download, FileDown, Loader2, AlertTriangle, Check } from 'lucide-react';
+import {
+  fetchRealDatasetSummary,
+  generateLiveReport,
+  getDownloadUrl,
+  REAL_API_BASE_URL,
+} from '../services/realDataApi';
 import PageHeader from '../components/PageHeader';
-import DemoDataBanner from '../components/DemoDataBanner';
+import LiveDataBar from '../components/LiveDataBar';
 import StatusBadge from '../components/StatusBadge';
 
-function getFilteredAstRows(organismFilter, labFilter) {
-  return DEMO_AST_RECORDS.filter((rec) => {
-    const matchOrg = organismFilter === 'all' || rec.organismId === organismFilter;
-    const matchLab = labFilter === 'all' || rec.labId === labFilter;
-    return matchOrg && matchLab;
-  });
-}
-
-function exportCsvReport({ reportTitle, organismFilter, labFilter }) {
-  const rows = getFilteredAstRows(organismFilter, labFilter);
-  const orgLabel =
-    organismFilter === 'all'
-      ? 'All Microorganisms'
-      : DEMO_ORGANISMS.find((o) => o.id === organismFilter)?.scientificName || organismFilter;
-  const labLabel =
-    labFilter === 'all'
-      ? 'All Laboratories'
-      : DEMO_LABORATORIES.find((l) => l.id === labFilter)?.name || labFilter;
-
-  const lines = [
-    '# MICROBIAL INTELLIGENCE — DEMONSTRATION DATA ONLY (NOT REAL LABORATORY FINDINGS)',
-    `# Report: ${reportTitle}`,
-    `# Filters: Organism=${orgLabel} | Laboratory=${labLabel}`,
-    '# Dataset Source: Synthetic Demonstration Dataset v1.0',
-    'record_id,organism,antibiotic_code,antibiotic_name,laboratory,specimen,method,sample_n,susceptible_pct,intermediate_pct,resistant_pct',
-    ...rows.map((r) => {
-      const org = DEMO_ORGANISMS.find((o) => o.id === r.organismId)?.scientificName || r.organismId;
-      const lab = DEMO_LABORATORIES.find((l) => l.id === r.labId)?.name || r.labId;
-      return [
-        r.id,
-        `"${org}"`,
-        r.antibioticCode,
-        `"${r.antibioticName}"`,
-        `"${lab}"`,
-        r.specimen,
-        `"${r.method}"`,
-        r.n,
-        r.s,
-        r.i,
-        r.r,
-      ].join(',');
-    }),
-  ];
-
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `microbial-intelligence-DEMO-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
-function exportPdfReport({ reportTitle, organismFilter, labFilter }) {
-  const rows = getFilteredAstRows(organismFilter, labFilter);
-  const orgLabel =
-    organismFilter === 'all'
-      ? 'All Microorganisms'
-      : DEMO_ORGANISMS.find((o) => o.id === organismFilter)?.scientificName || organismFilter;
-  const labLabel =
-    labFilter === 'all'
-      ? 'All Laboratories'
-      : DEMO_LABORATORIES.find((l) => l.id === labFilter)?.name || labFilter;
-
-  const doc = new jsPDF({ orientation: 'landscape' });
-
-  doc.setFillColor(15, 41, 66);
-  doc.rect(0, 0, 297, 26, 'F');
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(15);
-  doc.text('MICROBIAL INTELLIGENCE', 14, 12);
-  doc.setFontSize(9);
-  doc.setTextColor(153, 246, 228);
-  doc.text('Multi-Laboratory Microbial & AMR Intelligence Platform', 14, 19);
-
-  doc.setTextColor(15, 41, 66);
-  doc.setFontSize(12);
-  doc.text(reportTitle, 14, 36);
-
-  doc.setTextColor(71, 85, 105);
-  doc.setFontSize(9);
-  doc.text(`Filters: ${orgLabel} | ${labLabel}`, 14, 42);
-  doc.text(
-    `Dataset Source: Synthetic Demonstration Dataset v1.0 | Generated: ${new Date().toISOString().slice(0, 10)}`,
-    14,
-    47
-  );
-  doc.setTextColor(190, 18, 60);
-  doc.text('DISCLAIMER: DEMONSTRATION DATA ONLY — NOT FOR CLINICAL USE.', 14, 52);
-
-  autoTable(doc, {
-    startY: 57,
-    head: [['ID', 'Microorganism', 'Antibiotic', 'Laboratory', 'Specimen', 'Method', 'n', 'S%', 'I%', 'R%']],
-    body: rows.map((r) => [
-      r.id,
-      DEMO_ORGANISMS.find((o) => o.id === r.organismId)?.commonName || r.organismId,
-      `${r.antibioticName} (${r.antibioticCode})`,
-      DEMO_LABORATORIES.find((l) => l.id === r.labId)?.code || r.labId,
-      r.specimen,
-      r.method,
-      r.n,
-      `${r.s}%`,
-      `${r.i}%`,
-      `${r.r}%`,
-    ]),
-    styles: { fontSize: 8, cellPadding: 2.5 },
-    headStyles: { fillColor: [15, 41, 66], textColor: 255 },
-    alternateRowStyles: { fillColor: [244, 247, 250] },
-  });
-
-  doc.save(`microbial-intelligence-DEMO-${new Date().toISOString().slice(0, 10)}.pdf`);
-}
-
 export default function Reports() {
-  const [reports, setReports] = useState([]);
-  const [organismFilter, setOrganismFilter] = useState('all');
-  const [labFilter, setLabFilter] = useState('all');
-  const [feedback, setFeedback] = useState(null);
+  const [opts, setOpts] = useState(null);
+  const [downloadFiles, setDownloadFiles] = useState([]);
+  const [filters, setFilters] = useState({
+    organism: 'all',
+    antibiotic: 'all',
+    country: 'all',
+    standard: 'all',
+    date_from: '',
+    date_to: '',
+  });
+  const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    getReports()
+    fetchRealDatasetSummary()
       .then((res) => {
-        setReports(res);
-        setError(null);
+        setOpts(res.filter_options);
+        setDownloadFiles(res.downloadable_files || []);
       })
-      .catch((err) => setError(err.message || 'Unable to load reports.'))
-      .finally(() => setLoading(false));
+      .catch((err) => setError(`Live API unavailable at ${REAL_API_BASE_URL} (${err.message})`));
   }, []);
 
-  const filteredCount = getFilteredAstRows(organismFilter, labFilter).length;
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    generateLiveReport(filters)
+      .then((res) => {
+        if (active) {
+          setReport(res);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (active) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [filters, reloadKey]);
 
-  const triggerExport = (type, reportId, title) => {
-    if (type === 'csv') {
-      exportCsvReport({ reportTitle: title, organismFilter, labFilter });
-    } else {
-      exportPdfReport({ reportTitle: title, organismFilter, labFilter });
-    }
-    setFeedback(`${reportId}-${type}`);
+  const handleExportCsv = () => {
+    if (!report) return;
+    const lines = [
+      '# MICROBIAL INTELLIGENCE — LIVE REPORT (ACTUAL LABORATORY AST RECORDS)',
+      `# Generated At: ${report.generated_at}`,
+      `# Sources: ${report.sources.join('; ')}`,
+      `# Standards: ${report.standards_included.join('; ')}`,
+      `# Filters: ${JSON.stringify(report.filters)}`,
+      `# Total Observations Matching Filters: ${report.total_observations} (showing up to 250 sample rows)`,
+      'record_id,microorganism,strain,antibiotic,class,result,MIC_value,MIC_unit,country,specimen_type,collection_date,method,standard,source',
+      ...report.records.map((r) =>
+        [
+          r.record_id,
+          `"${r.microorganism}"`,
+          `"${(r.microorganism_strain || '').replace(/"/g, "'")}"`,
+          `"${r.antibiotic_name}"`,
+          `"${r.antibiotic_class}"`,
+          `"${r.susceptibility_result}"`,
+          `"${r.MIC_value}"`,
+          `"${r.MIC_unit}"`,
+          `"${r.country}"`,
+          `"${(r.specimen_type || '').replace(/"/g, "'")}"`,
+          `"${r.collection_date}"`,
+          `"${r.AST_testing_method}"`,
+          `"${r.interpretation_standard}"`,
+          `"${r.data_source}"`,
+        ].join(',')
+      ),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `microbial-intelligence-live-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setFeedback('csv');
+    setTimeout(() => setFeedback(null), 2200);
+  };
+
+  const handleExportPdf = () => {
+    if (!report) return;
+    const doc = new jsPDF({ orientation: 'landscape' });
+    doc.setFillColor(15, 41, 66);
+    doc.rect(0, 0, 297, 26, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(14);
+    doc.text('MICROBIAL INTELLIGENCE — LIVE AST REPORT', 14, 12);
+    doc.setFontSize(9);
+    doc.setTextColor(153, 246, 228);
+    doc.text(`Sources: ${report.sources.join(', ')} | Generated: ${report.generated_at}`, 14, 19);
+
+    doc.setTextColor(15, 41, 66);
+    doc.setFontSize(9);
+    doc.text(
+      `Total Matching Observations: ${report.total_observations.toLocaleString()} | With MIC: ${report.records_with_mic.toLocaleString()} | Standards: ${report.standards_included.join(', ')}`,
+      14,
+      34
+    );
+    doc.text(`Filters: ${JSON.stringify(report.filters)}`, 14, 40);
+    doc.setTextColor(100, 116, 139);
+    doc.text(
+      'Limitations: Retrospective public data. CLSI & EUCAST not silently converted. Not for clinical prescribing.',
+      14,
+      46
+    );
+
+    autoTable(doc, {
+      startY: 51,
+      head: [['ID', 'Organism', 'Antibiotic', 'Result', 'MIC', 'Country', 'Specimen', 'Date', 'Standard']],
+      body: report.records.slice(0, 100).map((r) => [
+        r.record_id,
+        r.microorganism,
+        r.antibiotic_name,
+        r.susceptibility_result,
+        r.MIC_value ? `${r.measurement_sign || ''}${r.MIC_value} ${r.MIC_unit}` : '—',
+        r.country || '—',
+        r.specimen_type || '—',
+        r.collection_date || '—',
+        r.interpretation_standard || '—',
+      ]),
+      styles: { fontSize: 7.2, cellPadding: 2 },
+      headStyles: { fillColor: [15, 41, 66], textColor: 255 },
+      alternateRowStyles: { fillColor: [244, 247, 250] },
+    });
+
+    doc.save(`microbial-intelligence-live-report-${new Date().toISOString().slice(0, 10)}.pdf`);
+    setFeedback('pdf');
     setTimeout(() => setFeedback(null), 2200);
   };
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Analysis Reports"
-        title="Reports & Exports"
-        description="Browse generated demonstration reports and export filtered AST datasets as real CSV or PDF files including selected filters and dataset source metadata."
+        eyebrow="Dynamic Live Reporting"
+        title="Reports"
+        description="Generate real-time reports directly from retrieved laboratory AST records with source attribution, quality notes, methodological limitations, CSV, and PDF exports."
         actions={
           <>
             <button
               type="button"
-              onClick={() => triggerExport('csv', 'top', 'Filtered AST Demonstration Export')}
-              disabled={filteredCount === 0}
+              onClick={handleExportCsv}
+              disabled={!report || report.total_observations === 0}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#0F2942] hover:bg-slate-50 disabled:opacity-45"
             >
-              {feedback === 'top-csv' ? (
-                <Check className="h-4 w-4 text-teal-600" />
-              ) : (
-                <Download className="h-4 w-4 text-teal-700" />
-              )}
+              {feedback === 'csv' ? <Check className="h-4 w-4 text-teal-600" /> : <Download className="h-4 w-4 text-teal-700" />}
               Export CSV
             </button>
             <button
               type="button"
-              onClick={() => triggerExport('pdf', 'top', 'Filtered AST Demonstration Export')}
-              disabled={filteredCount === 0}
+              onClick={handleExportPdf}
+              disabled={!report || report.total_observations === 0}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F2942] px-4 py-2 text-sm font-semibold text-white hover:bg-[#163A5C] disabled:opacity-45"
             >
-              {feedback === 'top-pdf' ? (
-                <Check className="h-4 w-4 text-teal-300" />
-              ) : (
-                <FileDown className="h-4 w-4 text-teal-300" />
-              )}
+              {feedback === 'pdf' ? <Check className="h-4 w-4 text-teal-300" /> : <FileDown className="h-4 w-4 text-teal-300" />}
               Export PDF
             </button>
           </>
         }
       />
 
-      <DemoDataBanner
-        compact
-        message="All exported CSV and PDF files include explicit dataset source metadata and a warning indicating synthetic demonstration records."
+      <LiveDataBar
+        lastUpdated={report?.generated_at}
+        recordCount={report?.total_observations}
+        sourceLabel={(report?.sources || ['BV-BRC']).join(', ')}
+        categoryLabel="Actual laboratory AST phenotype"
+        onRefreshed={() => setReloadKey((k) => k + 1)}
       />
 
-      {/* Export Filter Bar */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,41,66,0.03)]">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-wrap gap-3">
-            <div>
-              <label
-                htmlFor="rpt-org"
-                className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500"
-              >
-                Organism Filter for Export
-              </label>
-              <select
-                id="rpt-org"
-                value={organismFilter}
-                onChange={(e) => setOrganismFilter(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-              >
-                <option value="all">All Microorganisms</option>
-                {DEMO_ORGANISMS.map((org) => (
-                  <option key={org.id} value={org.id}>
-                    {org.scientificName}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="rpt-lab"
-                className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500"
-              >
-                Laboratory Filter for Export
-              </label>
-              <select
-                id="rpt-lab"
-                value={labFilter}
-                onChange={(e) => setLabFilter(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-              >
-                <option value="all">All Laboratories</option>
-                {DEMO_LABORATORIES.map((lab) => (
-                  <option key={lab.id} value={lab.id}>
-                    {lab.code}: {lab.name.replace(' (Demo)', '')}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <p className="text-xs text-slate-500">
-            Matching AST rows for export:{' '}
-            <strong className="font-mono-data text-[#0F2942]">{filteredCount}</strong>
-          </p>
-        </div>
+      {/* Filter builder */}
+      <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-6">
+        <select value={filters.organism} onChange={(e) => setFilters({ ...filters, organism: e.target.value })} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+          <option value="all">All Organisms</option>
+          {(opts?.microorganisms || []).map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+        <select value={filters.antibiotic} onChange={(e) => setFilters({ ...filters, antibiotic: e.target.value })} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+          <option value="all">All Antibiotics</option>
+          {(opts?.antibiotics || []).map((a) => <option key={a} value={a}>{a}</option>)}
+        </select>
+        <select value={filters.country} onChange={(e) => setFilters({ ...filters, country: e.target.value })} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+          <option value="all">All Countries</option>
+          {(opts?.countries || []).map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <select value={filters.standard} onChange={(e) => setFilters({ ...filters, standard: e.target.value })} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+          <option value="all">All Standards</option>
+          {(opts?.standards || []).map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+        <input type="number" placeholder="Year From" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+        <input type="number" placeholder="Year To" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
       </div>
 
-      {/* Report Cards */}
-      {loading ? (
-        <div className="flex h-40 items-center justify-center gap-2 text-sm text-slate-500">
-          <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
-          Loading report catalog…
-        </div>
-      ) : error ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
-          {error}
-        </div>
-      ) : (
-        <div className="grid gap-5 md:grid-cols-2">
-          {reports.map((report) => (
-            <article
-              key={report.id}
-              className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,41,66,0.03)]"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F2F6FA] text-[#0F2942]">
-                  <FileText className="h-5 w-5" />
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <StatusBadge label={report.category} variant="navy" />
-                  <StatusBadge label={report.generatedAt} variant="neutral" />
-                </div>
-              </div>
-
-              <h3 className="mt-4 text-base font-bold text-[#0F2942]">{report.title}</h3>
-              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">
-                {report.description}
-              </p>
-
-              <dl className="mt-4 space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                <div className="flex justify-between gap-2">
-                  <dt>Source:</dt>
-                  <dd className="font-medium text-slate-700">{report.source}</dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt>Filters:</dt>
-                  <dd className="text-right font-medium text-slate-700">{report.filters}</dd>
-                </div>
-              </dl>
-
-              <div className="mt-4 grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => triggerExport('csv', report.id, report.title)}
-                  disabled={filteredCount === 0}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#0F2942] hover:border-teal-400 hover:bg-teal-50/40 disabled:opacity-45"
-                >
-                  {feedback === `${report.id}-csv` ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-teal-600" />
-                      CSV Saved
-                    </>
-                  ) : (
-                    <>
-                      <Download className="h-3.5 w-3.5 text-teal-700" />
-                      Export CSV
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => triggerExport('pdf', report.id, report.title)}
-                  disabled={filteredCount === 0}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F2942] px-3 py-2 text-xs font-semibold text-white hover:bg-[#163A5C] disabled:opacity-45"
-                >
-                  {feedback === `${report.id}-pdf` ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-teal-300" />
-                      PDF Saved
-                    </>
-                  ) : (
-                    <>
-                      <FileDown className="h-3.5 w-3.5 text-teal-300" />
-                      Export PDF
-                    </>
-                  )}
-                </button>
-              </div>
-            </article>
-          ))}
+      {error && (
+        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <span>{error}</span>
         </div>
       )}
+
+      {loading && !report ? (
+        <div className="flex h-48 items-center justify-center gap-2 text-sm text-slate-500">
+          <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
+          Generating live report summary…
+        </div>
+      ) : report && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <section className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-7">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-bold text-[#0F2942]">Report Summary Preview</h3>
+              <StatusBadge label="Actual Lab Data" variant="teal" />
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-lg bg-slate-50 p-3">
+                <p className="text-[10px] font-semibold uppercase text-slate-500">Total Obs.</p>
+                <p className="mt-1 font-mono-data text-xl font-bold text-[#0F2942]">
+                  {report.total_observations.toLocaleString()}
+                </p>
+              </div>
+              <div className="rounded-lg bg-slate-50 p-3">
+                <p className="text-[10px] font-semibold uppercase text-slate-500">With MIC</p>
+                <p className="mt-1 font-mono-data text-xl font-bold text-teal-700">
+                  {report.records_with_mic.toLocaleString()}
+                </p>
+              </div>
+              <div className="rounded-lg bg-slate-50 p-3">
+                <p className="text-[10px] font-semibold uppercase text-slate-500">Standards</p>
+                <p className="mt-1 text-xs font-semibold text-[#0F2942]">
+                  {report.standards_included.join(', ')}
+                </p>
+              </div>
+              <div className="rounded-lg bg-slate-50 p-3">
+                <p className="text-[10px] font-semibold uppercase text-slate-500">Sources</p>
+                <p className="mt-1 text-xs font-semibold text-[#0F2942]">
+                  {report.sources.join(', ')}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Susceptibility Distribution
+              </h4>
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {Object.entries(report.susceptibility_distribution || {}).map(([k, v]) => (
+                  <div key={k} className="rounded-lg border border-slate-200 px-3 py-2 text-xs">
+                    <p className="text-slate-500">{k}</p>
+                    <p className="font-mono-data text-base font-bold text-[#0F2942]">{v.toLocaleString()}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 lg:col-span-5">
+            <div>
+              <h3 className="text-sm font-bold text-[#0F2942]">Data Quality Limitations</h3>
+              <ul className="mt-2 space-y-1.5 text-xs text-slate-600">
+                {report.data_quality_limitations.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="border-t border-slate-100 pt-4">
+              <h3 className="text-sm font-bold text-[#0F2942]">Methodological Limitations</h3>
+              <ul className="mt-2 space-y-1.5 text-xs text-slate-600">
+                {report.methodological_limitations.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F2942]" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* Full Bulk Dataset Downloads */}
+      <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <h3 className="text-base font-bold text-[#0F2942]">Full Processed Dataset Downloads</h3>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {downloadFiles.map((fname) => (
+            <a
+              key={fname}
+              href={getDownloadUrl(fname)}
+              download={fname}
+              className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-[#0F2942] hover:border-teal-400 hover:bg-teal-50/50"
+            >
+              <span className="truncate font-mono-data">{fname}</span>
+              <Download className="h-3.5 w-3.5 shrink-0 text-teal-700" />
+            </a>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

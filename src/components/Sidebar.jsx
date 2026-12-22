@@ -134,13 +134,11 @@ export default function Sidebar({ isOpen, onClose }) {
             <div className="flex items-center gap-2">
               <Database className="h-4 w-4 text-teal-300" strokeWidth={1.75} />
               <span className="text-xs font-semibold text-white">
-                {USE_MOCK_DATA ? 'Demonstration Data' : 'FastAPI Connected'}
+                Live Data Layer Active
               </span>
             </div>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
-              {USE_MOCK_DATA
-                ? 'Frontend running with synthetic placeholder records.'
-                : `Endpoint: ${API_BASE_URL}`}
+              6 live modules powered by {API_BASE_URL}
             </p>
           </div>
         </div>

@@ -1,37 +1,46 @@
 import React, { useEffect, useState } from 'react';
 import {
   ResponsiveContainer,
-  LineChart,
-  Line,
-  AreaChart,
-  Area,
   BarChart,
   Bar,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   Legend,
 } from 'recharts';
-import { Info, Loader2 } from 'lucide-react';
-import { getAmrAnalytics } from '../services/api';
-import { DEMO_LABORATORIES, DEMO_REGION_ANALYTICS } from '../data/demoData';
+import { AlertTriangle, Loader2 } from 'lucide-react';
+import {
+  fetchRealDatasetSummary,
+  fetchLiveAmrAnalytics,
+  REAL_API_BASE_URL,
+} from '../services/realDataApi';
 import PageHeader from '../components/PageHeader';
-import DemoDataBanner from '../components/DemoDataBanner';
+import LiveDataBar from '../components/LiveDataBar';
 import ChartCard from '../components/ChartCard';
 
 export default function AMRAnalytics() {
-  const [region, setRegion] = useState('all');
-  const [labId, setLabId] = useState('all');
-  const [trendView, setTrendView] = useState('monthly');
+  const [opts, setOpts] = useState(null);
+  const [organism, setOrganism] = useState('all');
+  const [standard, setStandard] = useState('all');
+  const [country, setCountry] = useState('all');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    fetchRealDatasetSummary()
+      .then((res) => setOpts(res.filter_options))
+      .catch((err) => setError(`Live API unavailable at ${REAL_API_BASE_URL} (${err.message})`));
+  }, []);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    getAmrAnalytics({ region, labId })
+    fetchLiveAmrAnalytics({ organism, standard, country })
       .then((res) => {
         if (active) {
           setData(res);
@@ -39,7 +48,7 @@ export default function AMRAnalytics() {
         }
       })
       .catch((err) => {
-        if (active) setError(err.message || 'Unable to load AMR analytics.');
+        if (active) setError(err.message);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -47,303 +56,202 @@ export default function AMRAnalytics() {
     return () => {
       active = false;
     };
-  }, [region, labId]);
-
-  if (loading && !data) {
-    return (
-      <div className="flex h-72 items-center justify-center gap-2 text-sm text-slate-500">
-        <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
-        Loading AMR analytics…
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
-        {error}
-      </div>
-    );
-  }
-
-  const organismResistance = data.organisms.map((o) => ({
-    name: o.commonName,
-    ResistantPct: o.demoResistantPct,
-  }));
-
-  const antibioticResistance = data.antibiotics.slice(0, 8).map((a) => ({
-    code: a.code,
-    name: a.name,
-    ResistantPct: a.demoResistantPct,
-  }));
-
-  const labResistance = data.laboratories.map((l) => ({
-    code: l.code,
-    name: l.name,
-    ResistantPct: l.demoResistanceAvg,
-    Records: l.astRecords,
-  }));
+  }, [organism, standard, country, reloadKey]);
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="AMR Surveillance Visualizations"
+        eyebrow="Live Surveillance Analytics"
         title="AMR Analytics"
-        description="Interactive frontend views for monthly and yearly resistance trends, region-wise and laboratory-wise comparisons, and microorganism/antibiotic resistance summaries."
+        description="Every chart below is computed dynamically from real retrieved records. Phenotypic AST results, CARD genomic gene families, and WHO GLASS aggregate country trends are strictly separated."
       />
 
-      <div className="flex items-start gap-2.5 rounded-lg border border-[#0F2942]/15 bg-[#F2F6FA] px-4 py-3 text-xs text-[#0F2942]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#0F2942]" />
-        <p className="leading-relaxed">
-          <strong>Interpretation Notice:</strong> Displayed charts show synthetic historical
-          placeholders only. They do <strong>not</strong> represent predictions, forecasts, or
-          seasonal biological activity. Member 3 will supply verified analytics outputs.
-        </p>
-      </div>
-
-      <DemoDataBanner compact />
+      <LiveDataBar
+        lastUpdated={data?.last_updated}
+        recordCount={data?.organism_resistance?.reduce((a, b) => a + b.total, 0)}
+        sourceLabel="BV-BRC AST · CARD v4.0.2 · WHO GLASS"
+        categoryLabel="Separated phenotypic, genomic & aggregate"
+        onRefreshed={() => setReloadKey((k) => k + 1)}
+      />
 
       {/* Filters */}
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,41,66,0.03)]">
-        <div className="flex flex-wrap gap-3">
-          <div>
-            <label
-              htmlFor="amr-region"
-              className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500"
-            >
-              Region Filter
-            </label>
-            <select
-              id="amr-region"
-              value={region}
-              onChange={(e) => setRegion(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-            >
-              <option value="all">All Regions</option>
-              {DEMO_REGION_ANALYTICS.map((r) => (
-                <option key={r.region} value={r.region}>
-                  {r.region} Region (Demo)
-                </option>
-              ))}
-            </select>
-          </div>
+      <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
+        <select value={organism} onChange={(e) => setOrganism(e.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+          <option value="all">All Target Microorganisms</option>
+          {(opts?.microorganisms || []).map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+        <select value={country} onChange={(e) => setCountry(e.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+          <option value="all">All Countries</option>
+          {(opts?.countries || []).map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <select value={standard} onChange={(e) => setStandard(e.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+          <option value="all">All Standards</option>
+          {(opts?.standards || []).map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+      </div>
 
-          <div>
-            <label
-              htmlFor="amr-lab"
-              className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500"
-            >
-              Laboratory Filter
-            </label>
-            <select
-              id="amr-lab"
-              value={labId}
-              onChange={(e) => setLabId(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-            >
-              <option value="all">All Laboratories</option>
-              {DEMO_LABORATORIES.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.code}: {l.name.replace(' (Demo)', '')}
-                </option>
-              ))}
-            </select>
-          </div>
+      {error && (
+        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <span>{error}</span>
         </div>
+      )}
 
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
-          <button
-            type="button"
-            onClick={() => setTrendView('monthly')}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-              trendView === 'monthly' ? 'bg-[#0F2942] text-white' : 'text-slate-600'
-            }`}
+      {loading && !data ? (
+        <div className="flex h-64 items-center justify-center gap-2 text-sm text-slate-500">
+          <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
+          Calculating live analytics…
+        </div>
+      ) : data && (
+        <>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <ChartCard
+              title="Organism-Wise Resistance Distribution"
+              subtitle="Calculated from actual BV-BRC laboratory AST phenotypes"
+              badge="Phenotypic AST"
+              empty={!data.organism_resistance.length}
+            >
+              <div className="h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.organism_resistance} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="name" tick={{ fill: '#334155', fontSize: 10 }} />
+                    <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#475569', fontSize: 11 }} />
+                    <Tooltip formatter={(v) => [`${v}%`, '']} contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
+                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                    <Bar dataKey="s_pct" name="Susceptible %" fill="#0D9488" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="i_pct" name="Intermediate %" fill="#FBBF24" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="r_pct" name="Resistant %" fill="#E11D48" radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </ChartCard>
+
+            <ChartCard
+              title="India vs. International Comparison"
+              subtitle="Cohort split strictly by reported isolation country"
+              badge="Phenotypic AST"
+              empty={!data.india_vs_international.length}
+            >
+              <div className="h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.india_vs_international} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="cohort" tick={{ fill: '#334155', fontSize: 11 }} />
+                    <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#475569', fontSize: 11 }} />
+                    <Tooltip formatter={(v) => [`${v}%`, '']} contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
+                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                    <Bar dataKey="s_pct" name="Susceptible %" fill="#0D9488" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="r_pct" name="Resistant %" fill="#E11D48" radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </ChartCard>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <ChartCard
+              title="Top 12 Antibiotic-Wise Resistance"
+              subtitle="Calculated from actual AST records matching filters"
+              badge="Phenotypic AST"
+              empty={!data.antibiotic_resistance.length}
+            >
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.antibiotic_resistance} layout="vertical" margin={{ top: 4, right: 16, left: 26, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
+                    <XAxis type="number" unit="%" domain={[0, 100]} tick={{ fill: '#475569', fontSize: 10 }} />
+                    <YAxis dataKey="name" type="category" width={115} tick={{ fill: '#334155', fontSize: 10 }} />
+                    <Tooltip formatter={(v) => [`${v}%`, '']} contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
+                    <Bar dataKey="r_pct" name="Resistant %" fill="#E11D48" radius={[0, 4, 4, 0]} barSize={16} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </ChartCard>
+
+            <ChartCard
+              title="Country-Wise Resistance Comparison (Top 12)"
+              subtitle="Only includes records with a reported isolation country"
+              badge="Phenotypic AST"
+              empty={!data.country_resistance.length}
+            >
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.country_resistance} layout="vertical" margin={{ top: 4, right: 16, left: 16, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
+                    <XAxis type="number" unit="%" domain={[0, 100]} tick={{ fill: '#475569', fontSize: 10 }} />
+                    <YAxis dataKey="country" type="category" width={100} tick={{ fill: '#334155', fontSize: 10 }} />
+                    <Tooltip formatter={(v) => [`${v}%`, '']} contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
+                    <Bar dataKey="r_pct" name="Resistant %" fill="#0F2942" radius={[0, 4, 4, 0]} barSize={16} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </ChartCard>
+          </div>
+
+          <ChartCard
+            title="Year-Wise Phenotypic Trends (Reported Collection Years)"
+            subtitle="Only records with reported collection years ≥ 2005 — historical retrospective data, non-predictive"
+            badge="Phenotypic AST"
+            empty={!data.yearly_trends.length}
           >
-            Monthly Trends
-          </button>
-          <button
-            type="button"
-            onClick={() => setTrendView('yearly')}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-              trendView === 'yearly' ? 'bg-[#0F2942] text-white' : 'text-slate-600'
-            }`}
-          >
-            Yearly Trends
-          </button>
-        </div>
-      </div>
+            <div className="h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={data.yearly_trends} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="year" tick={{ fill: '#475569', fontSize: 11 }} />
+                  <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#475569', fontSize: 11 }} />
+                  <Tooltip formatter={(v) => [`${v}%`, '']} contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Line type="monotone" dataKey="s_pct" name="Susceptible %" stroke="#0D9488" strokeWidth={2.2} />
+                  <Line type="monotone" dataKey="r_pct" name="Resistant %" stroke="#E11D48" strokeWidth={2.2} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </ChartCard>
 
-      {/* Primary Time Series (Monthly / Yearly) */}
-      <ChartCard
-        title={
-          trendView === 'monthly'
-            ? 'Monthly Resistance & Susceptibility (Demo Placeholder)'
-            : 'Yearly Resistance Indicators, 2022–2026 (Demo Placeholder)'
-        }
-        subtitle={
-          trendView === 'monthly'
-            ? 'Synthetic monthly snapshot — no seasonal claims or forecasts implied'
-            : 'Synthetic annual summary across placeholder indicators'
-        }
-        badge="Demo Data"
-        loading={loading}
-      >
-        <div className="h-72 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            {trendView === 'monthly' ? (
-              <AreaChart data={data.monthlyTrends} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="resFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#E11D48" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="#E11D48" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="susFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0D9488" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="#0D9488" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="month" tick={{ fill: '#475569', fontSize: 12 }} />
-                <YAxis unit="%" domain={[0, 80]} tick={{ fill: '#475569', fontSize: 12 }} />
-                <Tooltip
-                  formatter={(v) => [`${v}%`, '']}
-                  contentStyle={{ borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px' }}
-                />
-                <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Area
-                  type="monotone"
-                  dataKey="susceptibility"
-                  name="Susceptible (%)"
-                  stroke="#0D9488"
-                  strokeWidth={2}
-                  fill="url(#susFill)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="resistance"
-                  name="Resistant (%)"
-                  stroke="#E11D48"
-                  strokeWidth={2}
-                  fill="url(#resFill)"
-                />
-              </AreaChart>
-            ) : (
-              <LineChart data={data.yearlyTrends} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="year" tick={{ fill: '#475569', fontSize: 12 }} />
-                <YAxis unit="%" domain={[0, 45]} tick={{ fill: '#475569', fontSize: 12 }} />
-                <Tooltip
-                  formatter={(v) => [`${v}%`, '']}
-                  contentStyle={{ borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px' }}
-                />
-                <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Line type="monotone" dataKey="esbl" name="ESBL Indicator" stroke="#0D9488" strokeWidth={2.2} />
-                <Line type="monotone" dataKey="fluoroquinolone" name="Fluoroquinolone-R" stroke="#0F2942" strokeWidth={2.2} />
-                <Line type="monotone" dataKey="carbapenem" name="Carbapenem-R" stroke="#E11D48" strokeWidth={2.2} />
-                <Line type="monotone" dataKey="mrsa" name="MRSA" stroke="#B45309" strokeWidth={2} strokeDasharray="4 4" />
-              </LineChart>
-            )}
-          </ResponsiveContainer>
-        </div>
-      </ChartCard>
+          {/* Strictly Separated Genomic & Aggregated Surveillance Sections */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            <ChartCard
+              title="CARD v4.0.2 Resistance Gene Families (Top 12)"
+              subtitle="GENOMIC ONTOLOGY REFERENCE — NOT laboratory-confirmed AST phenotypes"
+              badge="Genomic Data"
+            >
+              <div className="h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.card_gene_families} layout="vertical" margin={{ top: 4, right: 16, left: 26, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
+                    <XAxis type="number" tick={{ fill: '#475569', fontSize: 10 }} />
+                    <YAxis dataKey="gene_family" type="category" width={135} tick={{ fill: '#334155', fontSize: 9 }} />
+                    <Tooltip contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
+                    <Bar dataKey="count" name="CARD Entries" fill="#1D4B7A" radius={[0, 4, 4, 0]} barSize={14} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </ChartCard>
 
-      {/* Region-wise & Laboratory-wise */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <ChartCard
-          title="Region-Wise Analysis"
-          subtitle="Illustrative resistant vs. susceptible percentage by placeholder region"
-          badge="Demo Data"
-        >
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.regionAnalytics} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="region" tick={{ fill: '#475569', fontSize: 12 }} />
-                <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#475569', fontSize: 12 }} />
-                <Tooltip
-                  formatter={(v) => [`${v}%`, '']}
-                  contentStyle={{ borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px' }}
-                />
-                <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="susceptiblePct" name="Susceptible (%)" fill="#0D9488" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="resistantPct" name="Resistant (%)" fill="#E11D48" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <ChartCard
+              title="WHO GLASS Aggregate Bloodstream AMR % — India"
+              subtitle="AGGREGATED COUNTRY SURVEILLANCE — NOT isolate-level AST observations"
+              badge="Aggregated Surveillance"
+              empty={!data.who_glass_india.length}
+            >
+              <div className="h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={data.who_glass_india} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="year" tick={{ fill: '#475569', fontSize: 11 }} />
+                    <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#475569', fontSize: 11 }} />
+                    <Tooltip formatter={(v) => [`${v}%`, 'Resistance %']} contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
+                    <Legend wrapperStyle={{ fontSize: '11px' }} />
+                    <Line type="monotone" dataKey="resistance_pct" name="WHO GLASS India (%)" stroke="#B45309" strokeWidth={2.2} dot={{ r: 3.5 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </ChartCard>
           </div>
-        </ChartCard>
-
-        <ChartCard
-          title="Laboratory-Wise Analysis"
-          subtitle="Synthetic average resistance indicator across selected labs"
-          badge="Demo Data"
-        >
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={labResistance} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="code" tick={{ fill: '#475569', fontSize: 12 }} />
-                <YAxis unit="%" domain={[0, 60]} tick={{ fill: '#475569', fontSize: 12 }} />
-                <Tooltip
-                  formatter={(v) => [`${v}%`, 'Demo Resistant %']}
-                  labelFormatter={(c) => labResistance.find((l) => l.code === c)?.name || c}
-                  contentStyle={{ borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px' }}
-                />
-                <Bar dataKey="ResistantPct" name="Resistant (%)" fill="#0F2942" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard>
-      </div>
-
-      {/* Microorganism-wise & Antibiotic-wise */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <ChartCard
-          title="Microorganism-Wise Resistance"
-          subtitle="Composite placeholder resistant % across demonstration records"
-          badge="Demo Data"
-        >
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={organismResistance}
-                layout="vertical"
-                margin={{ top: 4, right: 16, left: 20, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
-                <XAxis type="number" unit="%" domain={[0, 60]} tick={{ fill: '#475569', fontSize: 11 }} />
-                <YAxis dataKey="name" type="category" width={95} tick={{ fill: '#334155', fontSize: 11 }} />
-                <Tooltip
-                  formatter={(v) => [`${v}%`, 'Demo Resistant %']}
-                  contentStyle={{ borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px' }}
-                />
-                <Bar dataKey="ResistantPct" fill="#E11D48" radius={[0, 4, 4, 0]} barSize={20} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard>
-
-        <ChartCard
-          title="Antibiotic-Wise Resistance"
-          subtitle="Synthetic resistance summary for 8 representative agents"
-          badge="Demo Data"
-        >
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={antibioticResistance} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="code" tick={{ fill: '#475569', fontSize: 11 }} />
-                <YAxis unit="%" domain={[0, 60]} tick={{ fill: '#475569', fontSize: 12 }} />
-                <Tooltip
-                  formatter={(v) => [`${v}%`, 'Demo Resistant %']}
-                  labelFormatter={(c) => antibioticResistance.find((a) => a.code === c)?.name || c}
-                  contentStyle={{ borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px' }}
-                />
-                <Bar dataKey="ResistantPct" fill="#0D9488" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard>
-      </div>
+        </>
+      )}
     </div>
   );
 }
