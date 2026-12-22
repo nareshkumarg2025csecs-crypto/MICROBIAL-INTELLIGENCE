@@ -10,6 +10,7 @@ import ASTComparison from './pages/ASTComparison';
 import AMRAnalytics from './pages/AMRAnalytics';
 import Reports from './pages/Reports';
 import About from './pages/About';
+import RealDatasets from './pages/RealDatasets';
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
 
         <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/datasets" element={<RealDatasets />} />
           <Route path="/microorganisms" element={<Microorganisms />} />
           <Route path="/microorganisms/:id" element={<OrganismProfile />} />
           <Route path="/antibiotics" element={<Antibiotics />} />

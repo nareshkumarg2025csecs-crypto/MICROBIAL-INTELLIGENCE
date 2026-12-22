@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { to: '/ast-comparison', label: 'AST Comparison', icon: GitCompareArrows },
   { to: '/amr-analytics', label: 'AMR Analytics', icon: BarChart3 },
   { to: '/reports', label: 'Reports', icon: FileText },
+  { to: '/datasets', label: 'Real Data & ML', icon: Database },
   { to: '/about', label: 'About', icon: Info },
 ];
 

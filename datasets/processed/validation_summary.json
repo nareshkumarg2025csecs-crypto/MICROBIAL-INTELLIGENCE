@@ -1,0 +1,241 @@
+{
+  "generated_at": "2026-12-22T06:59:31.432074+00:00",
+  "total_real_ast_observations": 12236,
+  "raw_bvbrc_records_inspected": 12473,
+  "excluded_non_lab_predictions": 0,
+  "exact_duplicates_removed": 237,
+  "incompatible_flags": 1974,
+  "indian_observations": 3967,
+  "international_observations": 7212,
+  "unknown_country_observations": 1057,
+  "records_with_mic_values": 3267,
+  "records_missing_susceptibility": 401,
+  "by_microorganism": {
+    "Escherichia coli": 5159,
+    "Klebsiella pneumoniae": 4288,
+    "Staphylococcus aureus": 2789
+  },
+  "by_antibiotic_top20": {
+    "Ciprofloxacin": 876,
+    "Gentamicin": 651,
+    "Ampicillin": 573,
+    "Trimethoprim-Sulfamethoxazole": 532,
+    "Ceftazidime": 490,
+    "Tetracycline": 483,
+    "Meropenem": 453,
+    "Erythromycin": 413,
+    "Rifampin": 364,
+    "Piperacillin-Tazobactam": 340,
+    "Chloramphenicol": 331,
+    "Imipenem": 313,
+    "Amikacin": 307,
+    "Penicillin": 279,
+    "Cefoxitin": 276,
+    "Cefotaxime": 263,
+    "Tobramycin": 255,
+    "Cefuroxime": 247,
+    "Fusidic Acid": 234,
+    "Ceftriaxone": 233
+  },
+  "by_susceptibility": {
+    "Susceptible": 6321,
+    "Resistant": 5105,
+    "Intermediate": 409,
+    "Not available": 401
+  },
+  "by_source": {
+    "BV-BRC (Laboratory Method)": 12236
+  },
+  "by_method": {
+    "Broth microdilution": 5286,
+    "Disk diffusion": 4773,
+    "Not reported": 1564,
+    "Agar dilution": 362,
+    "MIC": 212,
+    "hi_media": 27,
+    "sigma-aldrich": 12
+  },
+  "by_standard": {
+    "EUCAST": 4630,
+    "Not reported": 3896,
+    "CLSI": 2464,
+    "CLSI, EUCAST": 1144,
+    "BRITISH SOCIETY FOR ANTIMICROBIAL CHEMOTHERAPY (BSAC)": 97,
+    "EUCAST AND CLSI": 2,
+    "FRENCH COMMITTEE FOR ANTIMICROBIAL SUSCEPTIBILITY TESTING": 2,
+    "SFM": 1
+  },
+  "by_country_top15": {
+    "India": 3967,
+    "United States": 1803,
+    "United Kingdom": 1367,
+    "Norway": 1179,
+    "Not reported": 1057,
+    "Germany": 521,
+    "Thailand": 338,
+    "Ireland": 326,
+    "England": 261,
+    "Vietnam": 180,
+    "Italy": 167,
+    "Australia": 134,
+    "Pakistan": 131,
+    "Singapore": 130,
+    "Ghana": 101
+  },
+  "card_gene_entries": 6463,
+  "cdc_reference_mic_rows": 248,
+  "who_glass_country_year_rows": 1231,
+  "ml_sufficient_pairs_min50": [
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Ciprofloxacin",
+      "count": 398
+    },
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Ampicillin",
+      "count": 362
+    },
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Gentamicin",
+      "count": 301
+    },
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Ceftazidime",
+      "count": 279
+    },
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Meropenem",
+      "count": 277
+    },
+    {
+      "microorganism": "Klebsiella pneumoniae",
+      "antibiotic_name": "Ciprofloxacin",
+      "count": 247
+    },
+    {
+      "microorganism": "Staphylococcus aureus",
+      "antibiotic_name": "Erythromycin",
+      "count": 245
+    },
+    {
+      "microorganism": "Staphylococcus aureus",
+      "antibiotic_name": "Fusidic Acid",
+      "count": 234
+    },
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Trimethoprim-Sulfamethoxazole",
+      "count": 232
+    },
+    {
+      "microorganism": "Staphylococcus aureus",
+      "antibiotic_name": "Ciprofloxacin",
+      "count": 227
+    },
+    {
+      "microorganism": "Klebsiella pneumoniae",
+      "antibiotic_name": "Trimethoprim-Sulfamethoxazole",
+      "count": 225
+    },
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Piperacillin-Tazobactam",
+      "count": 222
+    },
+    {
+      "microorganism": "Klebsiella pneumoniae",
+      "antibiotic_name": "Ampicillin",
+      "count": 211
+    },
+    {
+      "microorganism": "Staphylococcus aureus",
+      "antibiotic_name": "Tetracycline",
+      "count": 205
+    },
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Cefotaxime",
+      "count": 202
+    },
+    {
+      "microorganism": "Klebsiella pneumoniae",
+      "antibiotic_name": "Imipenem",
+      "count": 201
+    },
+    {
+      "microorganism": "Staphylococcus aureus",
+      "antibiotic_name": "Rifampin",
+      "count": 197
+    },
+    {
+      "microorganism": "Staphylococcus aureus",
+      "antibiotic_name": "Gentamicin",
+      "count": 184
+    },
+    {
+      "microorganism": "Klebsiella pneumoniae",
+      "antibiotic_name": "Meropenem",
+      "count": 173
+    },
+    {
+      "microorganism": "Klebsiella pneumoniae",
+      "antibiotic_name": "Gentamicin",
+      "count": 166
+    },
+    {
+      "microorganism": "Klebsiella pneumoniae",
+      "antibiotic_name": "Ceftazidime",
+      "count": 164
+    },
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Amikacin",
+      "count": 160
+    },
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Cefuroxime",
+      "count": 157
+    },
+    {
+      "microorganism": "Staphylococcus aureus",
+      "antibiotic_name": "Vancomycin",
+      "count": 152
+    },
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Chloramphenicol",
+      "count": 147
+    },
+    {
+      "microorganism": "Staphylococcus aureus",
+      "antibiotic_name": "Mupirocin",
+      "count": 146
+    },
+    {
+      "microorganism": "Klebsiella pneumoniae",
+      "antibiotic_name": "Amikacin",
+      "count": 144
+    },
+    {
+      "microorganism": "Staphylococcus aureus",
+      "antibiotic_name": "Penicillin",
+      "count": 136
+    },
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Cefepime",
+      "count": 134
+    },
+    {
+      "microorganism": "Escherichia coli",
+      "antibiotic_name": "Amoxicillin-Clavulanic acid",
+      "count": 134
+    }
+  ],
+  "ml_sufficient_pairs_count": 81
+}
