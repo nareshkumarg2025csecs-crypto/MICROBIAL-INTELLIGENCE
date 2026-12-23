@@ -22,6 +22,8 @@ export default function Microorganisms() {
   const [group, setGroup] = useState(searchParams.get('group') || 'all');
   const [hasAst, setHasAst] = useState('all');
   const [viewMode, setViewMode] = useState('grid');
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 24;
   const [payload, setPayload] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -34,6 +36,7 @@ export default function Microorganisms() {
       .then((res) => {
         if (active) {
           setPayload(res);
+          setPage(1);
           setError(null);
         }
       })
@@ -51,6 +54,8 @@ export default function Microorganisms() {
   }, [search, letter, gram, group, hasAst, reloadKey]);
 
   const organisms = payload?.microorganisms || [];
+  const totalPages = Math.max(1, Math.ceil(organisms.length / PAGE_SIZE));
+  const pagedOrganisms = organisms.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const letters = ['All', ...(payload?.available_letters || [])];
   const groups = payload?.available_groups || [];
 
@@ -317,8 +322,9 @@ export default function Microorganisms() {
           No microorganisms match your filters.
         </div>
       ) : viewMode === 'grid' ? (
+        <>
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {organisms.map((org) => {
+          {pagedOrganisms.map((org) => {
             const OrgIcon = getOrganismIcon(org.organism_group);
             const vis = getOrganismVisual(org.organism_group);
             return (
@@ -475,6 +481,34 @@ export default function Microorganisms() {
             );
           })}
         </div>
+        {totalPages > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3 text-xs text-slate-600">
+            <span>
+              Page <strong>{page}</strong> of <strong>{totalPages}</strong> · Showing{' '}
+              <strong>{(page - 1) * PAGE_SIZE + 1}</strong>–<strong>{Math.min(page * PAGE_SIZE, organisms.length)}</strong> of{' '}
+              <strong>{organisms.length.toLocaleString()}</strong> microorganisms
+            </span>
+            <div className="inline-flex gap-2">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => { setPage((p) => Math.max(1, p - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-[#0F2942] hover:border-teal-400 disabled:opacity-40"
+              >
+                ← Prev
+              </button>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => { setPage((p) => Math.min(totalPages, p + 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-[#0F2942] hover:border-teal-400 disabled:opacity-40"
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+        )}
+        </>
       ) : (
         <DataTable columns={tableColumns} rows={organisms} initialSortKey="total_records" initialSortDir="desc" pageSize={20} />
       )}
