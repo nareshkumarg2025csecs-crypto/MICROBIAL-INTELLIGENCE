@@ -398,6 +398,8 @@ def list_microorganisms(
     letter: Optional[str] = None,
     category: Optional[str] = None,
     gram: Optional[str] = None,
+    group: Optional[str] = None,
+    has_ast: Optional[str] = None,
 ):
     conn = get_conn()
     try:
@@ -422,24 +424,63 @@ def list_microorganisms(
             """
         ).fetchall()
 
+        # Load all global canonical microorganisms (if migration table exists)
+        global_by_norm = {}
+        global_rows = []
+        has_global_table = conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='microorganisms'"
+        ).fetchone()
+        if has_global_table:
+            global_rows = conn.execute(
+                """
+                SELECT m.*,
+                       (SELECT COUNT(*) FROM microorganism_strains st WHERE st.microorganism_id = m.id) AS strain_count,
+                       (SELECT COUNT(*) FROM microorganism_genomes g WHERE g.microorganism_id = m.id) AS genome_count,
+                       (SELECT COUNT(*) FROM antimicrobial_resistance a WHERE a.microorganism_id = m.id) AS amr_count,
+                       (SELECT MAX(c.gram_stain) FROM microorganism_characteristics c WHERE c.microorganism_id = m.id) AS char_gram,
+                       (SELECT GROUP_CONCAT(DISTINCT r.source_id) FROM data_references r WHERE r.microorganism_id = m.id) AS global_sources
+                FROM microorganisms m
+                ORDER BY m.scientific_name ASC
+                """
+            ).fetchall()
+            for gr in global_rows:
+                global_by_norm[str(gr["scientific_name"]).strip().lower()] = dict(gr)
+
         results = []
+        seen_norms = set()
+
+        # 1. Add all AST-backed organisms first (preserving full S/I/R & existing contract)
         for r in stats_rows:
             species = r["microorganism"]
+            norm = species.strip().lower()
+            seen_norms.add(norm)
             meta = ORGANISM_TAXONOMY.get(species, {})
+            ginfo = global_by_norm.get(norm)
             valid_sir = r["susceptible"] + r["intermediate"] + r["resistant"]
             item = {
                 "id": meta.get("slug", species.lower().replace(" ", "-")),
+                "global_id": ginfo["id"] if ginfo else None,
                 "code": meta.get("code", species[:3].upper()),
                 "scientific_name": species,
-                "gram_stain": meta.get("gram_stain", "Unknown"),
-                "category": meta.get("category", "Bacteria"),
+                "common_name": ginfo.get("common_name") if ginfo else None,
+                "gram_stain": meta.get("gram_stain", ginfo.get("char_gram") if ginfo else "Unknown") or "Unknown",
+                "category": meta.get("category", ginfo.get("organism_group") if ginfo else "Bacteria"),
+                "organism_group": ginfo.get("organism_group") if ginfo else "Bacteria",
+                "domain": ginfo.get("domain") if ginfo else meta.get("taxonomy", {}).get("domain", "Bacteria"),
+                "canonical_taxonomy_id": ginfo.get("canonical_taxonomy_id") if ginfo else None,
+                "taxonomy_authority": ginfo.get("taxonomy_authority") if ginfo else None,
+                "quality_state": ginfo.get("quality_state") if ginfo else "Source-reported",
                 "taxonomy": meta.get("taxonomy", {"species": species}),
                 "description": meta.get("description", ""),
+                "has_ast_data": True,
                 "total_records": r["total_records"],
                 "unique_isolates": r["unique_isolates"],
                 "country_count": r["country_count"],
                 "india_records": r["india_records"],
                 "mic_records": r["mic_records"],
+                "strain_count": ginfo["strain_count"] if ginfo else r["unique_isolates"],
+                "genome_count": ginfo["genome_count"] if ginfo else 0,
+                "amr_count": ginfo["amr_count"] if ginfo else r["total_records"],
                 "susceptible": r["susceptible"],
                 "intermediate": r["intermediate"],
                 "resistant": r["resistant"],
@@ -449,26 +490,122 @@ def list_microorganisms(
                 "resistant_pct": round((r["resistant"] / valid_sir) * 100, 1) if valid_sir else 0.0,
                 "date_range": f"{r['min_year']}–{r['max_year']}" if r["min_year"] else "Not reported",
                 "sources": r["sources"] or "BV-BRC (Laboratory Method)",
+                "global_sources": ginfo["global_sources"].split(",") if ginfo and ginfo.get("global_sources") else [],
                 "record_category": "Actual laboratory AST phenotype",
             }
-            if search and search.strip().lower() not in species.lower() and search.strip().lower() not in item["code"].lower():
+            results.append(item)
+
+        # 2. Append all other global canonical organisms (honest zero-AST representation)
+        for gr in global_rows:
+            ginfo = dict(gr)
+            species = ginfo["scientific_name"]
+            norm = species.strip().lower()
+            if norm in seen_norms:
                 continue
-            if letter and letter != "all" and not species.upper().startswith(letter.upper()):
+            seen_norms.add(norm)
+            parts = [p for p in species.replace("[", "").replace("]", "").split() if p]
+            code = (parts[0][:1] + parts[1][:2]).upper() if len(parts) >= 2 else species[:3].upper()
+            desc_parts = [
+                p for p in [
+                    ginfo.get("domain"),
+                    ginfo.get("phylum"),
+                    ginfo.get("family"),
+                ] if p
+            ]
+            item = {
+                "id": f"global-{ginfo['id']}",
+                "global_id": ginfo["id"],
+                "code": code,
+                "scientific_name": species,
+                "common_name": ginfo.get("common_name"),
+                "gram_stain": ginfo.get("char_gram") or "Not reported",
+                "category": ginfo.get("organism_group") or "Other",
+                "organism_group": ginfo.get("organism_group") or "Other",
+                "domain": ginfo.get("domain"),
+                "canonical_taxonomy_id": ginfo.get("canonical_taxonomy_id"),
+                "taxonomy_authority": ginfo.get("taxonomy_authority"),
+                "quality_state": ginfo.get("quality_state") or "Source-reported",
+                "taxonomy": {
+                    "domain": ginfo.get("domain"),
+                    "kingdom": ginfo.get("kingdom"),
+                    "phylum": ginfo.get("phylum"),
+                    "class": ginfo.get("class_name"),
+                    "order": ginfo.get("order_name"),
+                    "family": ginfo.get("family"),
+                    "genus": ginfo.get("genus"),
+                    "species": ginfo.get("species") or species,
+                },
+                "description": (
+                    f"{ginfo.get('organism_group') or 'Microorganism'} lineage: {' → '.join(desc_parts)}."
+                    if desc_parts
+                    else f"{ginfo.get('organism_group') or 'Microorganism'} taxonomy record imported from connected global scientific databases."
+                ),
+                "has_ast_data": False,
+                "total_records": 0,
+                "unique_isolates": ginfo["strain_count"],
+                "country_count": 0,
+                "india_records": 0,
+                "mic_records": 0,
+                "strain_count": ginfo["strain_count"],
+                "genome_count": ginfo["genome_count"],
+                "amr_count": ginfo["amr_count"],
+                "susceptible": 0,
+                "intermediate": 0,
+                "resistant": 0,
+                "not_available": 0,
+                "susceptible_pct": 0.0,
+                "intermediate_pct": 0.0,
+                "resistant_pct": 0.0,
+                "date_range": "Taxonomy / Metadata",
+                "sources": (ginfo.get("global_sources") or "global_db").upper(),
+                "global_sources": ginfo["global_sources"].split(",") if ginfo.get("global_sources") else [],
+                "record_category": "Canonical taxonomy / genome metadata (no isolate-level AST imported yet)",
+            }
+            results.append(item)
+
+        # Compute available filter facets from ALL organisms before filtering
+        available_letters = sorted({x["scientific_name"].lstrip("[")[0].upper() for x in results if x["scientific_name"].lstrip("[")})
+        available_groups = sorted({x["organism_group"] for x in results if x.get("organism_group")})
+
+        # Apply filters
+        filtered = []
+        q = search.strip().lower() if search else ""
+        for item in results:
+            if q and (
+                q not in item["scientific_name"].lower()
+                and q not in item["code"].lower()
+                and q not in (item.get("common_name") or "").lower()
+                and q not in (item.get("canonical_taxonomy_id") or "").lower()
+                and q not in (item.get("organism_group") or "").lower()
+            ):
+                continue
+            if letter and letter != "all" and not item["scientific_name"].lstrip("[").upper().startswith(letter.upper()):
                 continue
             if category and category != "all" and item["category"] != category:
                 continue
+            if group and group != "all" and item["organism_group"] != group:
+                continue
             if gram and gram != "all" and item["gram_stain"] != gram:
                 continue
-            results.append(item)
+            if has_ast == "ast_only" and not item["has_ast_data"]:
+                continue
+            if has_ast == "global_only" and item["has_ast_data"]:
+                continue
+            filtered.append(item)
     finally:
         conn.close()
 
     return {
         "last_updated": LAST_SYNC_TIMESTAMP or VALIDATION_SUMMARY.get("generated_at", ""),
-        "record_category": "Actual laboratory AST phenotype",
-        "total_organisms": len(results),
-        "total_ast_records": sum(x["total_records"] for x in results),
-        "microorganisms": results,
+        "record_category": "Combined AST phenotypes & global canonical microorganisms (strictly labelled)",
+        "total_organisms": len(filtered),
+        "total_ast_organisms": sum(1 for x in filtered if x["has_ast_data"]),
+        "total_ast_records": sum(x["total_records"] for x in filtered),
+        "total_genomes": sum(x["genome_count"] for x in filtered),
+        "total_strains": sum(x["strain_count"] for x in filtered),
+        "available_letters": available_letters,
+        "available_groups": available_groups,
+        "microorganisms": filtered,
     }
 
 
