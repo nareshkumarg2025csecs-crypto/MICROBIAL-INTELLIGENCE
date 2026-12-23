@@ -2,7 +2,12 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-paper: #f8f8f6;
+  --color-ink: #1a1a1a;
+  --color-line: #e5e5e0;
 
   --color-navy-950: #081829;
   --color-navy-900: #0f2942;
@@ -28,8 +33,8 @@
   }
 
   body {
-    background-color: #f3f6fa;
-    color: #0f172a;
+    background-color: #f8f8f6;
+    color: #1a1a1a;
     overflow-x: clip;
   }
 
@@ -57,6 +62,10 @@
   }
 }
 
+.font-display {
+  font-family: var(--font-display);
+}
+
 .font-mono-data {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -69,15 +78,28 @@
 /* Scientific surface tokens */
 .v3-card {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.875rem;
-  box-shadow: 0 1px 2px rgba(8, 24, 41, 0.04), 0 4px 14px rgba(8, 24, 41, 0.02);
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+  border: 1px solid #e5e5e0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(26, 26, 26, 0.03), 0 6px 20px rgba(8, 24, 41, 0.025);
+  transition: border-color 0.24s ease, box-shadow 0.24s ease, transform 0.24s ease;
 }
 
 .v3-card:hover {
   border-color: #cbd5e1;
-  box-shadow: 0 6px 22px rgba(8, 24, 41, 0.07);
+  box-shadow: 0 10px 28px rgba(8, 24, 41, 0.06);
+}
+
+.v32-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.v32-pill:active {
+  transform: scale(0.98);
 }
 
 .v3-skeleton {

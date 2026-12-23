@@ -13,107 +13,78 @@ import {
 import {
   Dna,
   ArrowRight,
-  LayoutDashboard,
-  Pill,
+  ArrowDown,
+  ArrowUpRight,
+  Menu,
+  X,
+  Globe,
+  ServerCog,
   GitCompareArrows,
   BarChart3,
   FileText,
-  Menu,
-  X,
-  CheckCircle2,
-  Database,
-  Globe,
-  ServerCog,
-  ShieldCheck,
+  Pill,
   Layers,
+  ShieldCheck,
+  Database,
   Microscope,
-  ArrowUpRight,
 } from 'lucide-react';
 import { fetchDataCenterStats, fetchDataCenterSources } from '../services/dataCenterApi';
 import { APP_NAME, APP_VERSION } from '../config/version';
 import { SCIENTIFIC_GALLERY } from '../utils/organismMedia';
-import { getOrganismIcon, PetriDishIcon } from '../components/ScientificIcons';
+import { getOrganismIcon } from '../components/ScientificIcons';
 import ImageAttribution from '../components/ImageAttribution';
 import SplitText from '../components/reactbits/SplitText';
-import BlurText from '../components/reactbits/BlurText';
-import ShinyText from '../components/reactbits/ShinyText';
+import ScrollRevealText from '../components/reactbits/ScrollRevealText';
 import AnimatedContent from '../components/reactbits/AnimatedContent';
 import SpotlightCard from '../components/reactbits/SpotlightCard';
-import TiltedCard from '../components/reactbits/TiltedCard';
 import ParallaxMedia from '../components/reactbits/ParallaxMedia';
 import CountUpMetric from '../components/reactbits/CountUpMetric';
-import AuroraBackdrop from '../components/reactbits/AuroraBackdrop';
-import DotGridBackdrop from '../components/reactbits/DotGridBackdrop';
-import ParticlesBackground from '../components/reactbits/ParticlesBackground';
 import ScrollProgressBar from '../components/reactbits/ScrollProgressBar';
 
-const HEADER_NAV = [
-  { to: '/explorer', label: 'Global Explorer' },
-  { to: '/microorganisms', label: 'Microorganisms' },
+const NAV_LINKS = [
+  { to: '/microorganisms', label: 'Directory' },
+  { to: '/explorer', label: 'Explorer' },
+  { to: '/ast-comparison', label: 'AST Matrix' },
+  { to: '/amr-analytics', label: 'Analytics' },
   { to: '/data-center', label: 'Data Center' },
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/amr-analytics', label: 'AMR Analytics' },
-  { to: '/datasets', label: 'Real Data & ML' },
 ];
 
-const PIPELINE_STEPS = [
-  { num: '01', title: 'Retrieve', desc: '11 independent connectors (NCBI, EMBL-EBI, BV-BRC, CARD, GBIF, UniProt & more) with retry, timeout & rate limiting.' },
-  { num: '02', title: 'Validate', desc: 'Preserves missing fields as NULL, verifies scientific names & genome accessions, and never auto-labels records Verified.' },
-  { num: '03', title: 'Deduplicate', desc: 'Taxonomy ID & exact synonym matching keeps strains isolated and flags cross-source taxonomic conflicts for review.' },
-  { num: '04', title: 'Publish', desc: 'Immutable raw staging in SQLite alongside canonical records, full provenance links, and license-checked exports.' },
+const TAX_RANKS = [
+  { rank: 'Domain', note: 'Bacteria · Archaea · Eukaryota · Viruses' },
+  { rank: 'Phylum & Class', note: 'Pseudomonadota, Bacillota, Ascomycota, Apicomplexa' },
+  { rank: 'Order & Family', note: 'Enterobacterales, Staphylococcaceae, Coronaviridae' },
+  { rank: 'Genus & Species', note: 'Canonical binomial matching with synonym tracking' },
+  { rank: 'Strain & Serovar', note: 'Isolated strain identity — never merged across strains' },
 ];
 
-const CAPABILITIES = [
+const GALLERY_STRIP = [
+  ...SCIENTIFIC_GALLERY,
   {
-    icon: Globe,
-    title: 'Global Microorganism Explorer',
-    desc: 'Search verified & source-reported Bacteria, Viruses, Fungi, Yeasts, Archaea, Parasites, and Protozoa with interactive taxonomy trees and 8-tab organism detail pages.',
-    to: '/explorer',
-    cta: 'Open Global Explorer',
-  },
-  {
-    icon: ServerCog,
-    title: 'Direct Import Data Center',
-    desc: 'Connect to scientific providers with dataset preview, multi-format uploads (CSV, TSV, JSON, XLSX, Parquet, ZIP), background jobs, and audit logs.',
-    to: '/data-center',
-    cta: 'Manage Data Sources',
-  },
-  {
-    icon: GitCompareArrows,
-    title: 'AST Comparison Matrix',
-    desc: 'Compare laboratory-confirmed S/I/R distributions across antibiotics, CLSI/EUCAST standards, and testing methods with compatibility warnings.',
+    id: 'ast-plate',
+    group: 'AST Plate',
+    title: 'Susceptibility Testing',
+    subtitle: 'Agar disk diffusion & broth microdilution phenotypes',
+    src: '/images/lab-ast-plate.jpg',
+    alt: 'Kirby-Bauer agar diffusion susceptibility testing plate',
+    license: 'CC BY-SA 4.0',
     to: '/ast-comparison',
-    cta: 'Open AST Comparison',
-  },
-  {
-    icon: BarChart3,
-    title: 'AMR Analytics & Trends',
-    desc: 'Inspect real BV-BRC isolate phenotypes alongside strictly separated CARD v4.0.2 gene families and WHO GLASS aggregate surveillance.',
-    to: '/amr-analytics',
-    cta: 'Explore Analytics',
-  },
-  {
-    icon: Pill,
-    title: 'Antibiotics & Resistance Genes',
-    desc: 'Browse antimicrobial classes paired with reference resistance mechanisms and ARO accessions from CARD v4.0.2.',
-    to: '/antibiotics',
-    cta: 'Browse Antibiotics',
-  },
-  {
-    icon: FileText,
-    title: 'Provenance-Backed Reports',
-    desc: 'Export permitted CSV, Excel, JSON, and PDF datasets with strict license checks excluding redistribution-restricted providers.',
-    to: '/reports',
-    cta: 'Generate Reports',
   },
 ];
 
-const BAR_COLORS = ['#0F2942', '#0D9488', '#0284C7', '#0F766E', '#1D4B7A', '#0369A1', '#64748B'];
+const BAR_COLORS = ['#0F2942', '#0D9488', '#0284C7', '#0F766E', '#1D4B7A', '#0369A1', '#475569', '#94A3B8'];
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [stats, setStats] = useState(null);
   const [sources, setSources] = useState([]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -135,35 +106,54 @@ export default function Home() {
   const connectedCount = sources.filter((s) => s.connection_status === 'connected').length;
 
   return (
-    <div className="min-h-screen bg-[#F3F6FA] text-slate-900">
+    <div className="min-h-screen bg-[#F8F8F6] text-[#1A1A1A]">
       <ScrollProgressBar />
 
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      {/* Editorial Sticky Navbar */}
+      <header
+        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+          scrolled
+            ? 'border-b border-[#E5E5E0] bg-[#F8F8F6]/90 backdrop-blur-md'
+            : 'border-b border-white/10 bg-[#081829]/25 backdrop-blur-sm'
+        }`}
+      >
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0F2942] text-teal-300 shadow-sm">
-              <Dna className="h-5 w-5" strokeWidth={1.85} />
-            </div>
+            <span
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+                scrolled ? 'bg-[#0F2942] text-teal-300' : 'bg-white/15 text-teal-200 ring-1 ring-white/25'
+              }`}
+            >
+              <Dna className="h-4 w-4" strokeWidth={1.9} />
+            </span>
             <div className="leading-tight">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[13px] font-bold tracking-wider text-[#0F2942]">MICROBIAL</span>
-                <span className="rounded bg-teal-50 px-1.5 py-0.2 font-mono-data text-[9px] font-bold text-teal-700 ring-1 ring-teal-200">
-                  v{APP_VERSION}
-                </span>
-              </div>
-              <span className="block text-[10px] font-semibold tracking-[0.2em] text-teal-700">
-                INTELLIGENCE
+              <span
+                className={`font-display block text-[13px] font-bold tracking-[0.12em] ${
+                  scrolled ? 'text-[#1A1A1A]' : 'text-white'
+                }`}
+              >
+                MICROBIAL
+              </span>
+              <span
+                className={`block text-[9px] font-semibold uppercase tracking-[0.22em] ${
+                  scrolled ? 'text-teal-700' : 'text-teal-200'
+                }`}
+              >
+                INTELLIGENCE · v{APP_VERSION}
               </span>
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main Navigation">
-            {HEADER_NAV.map((item) => (
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
+            {NAV_LINKS.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#0F2942]"
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  scrolled
+                    ? 'text-slate-600 hover:bg-[#1A1A1A]/5 hover:text-[#1A1A1A]'
+                    : 'text-slate-100/90 hover:bg-white/15 hover:text-white'
+                }`}
               >
                 {item.label}
               </Link>
@@ -171,33 +161,58 @@ export default function Home() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link to="/login" className="hidden rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-[#0F2942] transition-all hover:bg-slate-50 active:scale-[0.98] sm:inline-flex">
+            <Link
+              to="/login"
+              className={`v32-pill hidden px-4 py-1.5 text-xs sm:inline-flex ${
+                scrolled
+                  ? 'border border-[#D8D8D2] bg-white text-[#1A1A1A] hover:border-[#1A1A1A]/40'
+                  : 'border border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20'
+              }`}
+            >
               Sign In
             </Link>
-            <Link to="/explorer" className="hidden items-center gap-1.5 rounded-lg bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-[#163A5C] hover:shadow-md active:scale-[0.98] sm:inline-flex">
-              <span>Launch Explorer</span>
-              <ArrowRight className="h-3.5 w-3.5 text-teal-300" />
+            <Link
+              to="/explorer"
+              className={`v32-pill hidden px-4 py-1.5 text-xs sm:inline-flex ${
+                scrolled
+                  ? 'bg-[#0F2942] text-white hover:bg-[#163A5C]'
+                  : 'bg-white text-[#0F2942] hover:bg-teal-50'
+              }`}
+            >
+              <span>Launch</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <button
               type="button"
-              onClick={() => setMenuOpen((prev) => !prev)}
-              className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 lg:hidden"
+              onClick={() => setMenuOpen((o) => !o)}
+              className={`rounded-full p-2 lg:hidden ${
+                scrolled ? 'border border-[#D8D8D2] text-[#1A1A1A]' : 'border border-white/30 text-white'
+              }`}
               aria-label="Toggle menu"
             >
-              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
         {menuOpen && (
-          <nav className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
+          <nav className="border-t border-[#E5E5E0] bg-[#F8F8F6] px-5 py-4 lg:hidden">
             <div className="flex flex-col space-y-1">
-              {HEADER_NAV.map((item) => (
-                <Link key={item.to} to={item.to} onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+              {NAV_LINKS.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#1A1A1A] hover:bg-white"
+                >
                   {item.label}
                 </Link>
               ))}
-              <Link to="/login" onClick={() => setMenuOpen(false)} className="rounded-lg bg-[#0F2942] px-3 py-2 text-center text-sm font-semibold text-white">
+              <Link
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="mt-2 rounded-full bg-[#0F2942] px-4 py-2.5 text-center text-sm font-semibold text-white"
+              >
                 Sign In / Register
               </Link>
             </div>
@@ -205,249 +220,278 @@ export default function Home() {
         )}
       </header>
 
-      {/* HERO SECTION — Editorial Biotech Visual Composition */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white">
-        <AuroraBackdrop />
-        <DotGridBackdrop dotColor="rgba(15, 41, 66, 0.05)" size={28} />
-        <ParticlesBackground density={24} color="13, 148, 136" />
+      {/* 0. CINEMATIC FULL-VIEWPORT HERO (100svh) */}
+      <section className="relative flex min-h-[100svh] items-end overflow-hidden bg-[#081829] pt-24 text-white">
+        <img
+          src="/images/hero-microbiology.jpg"
+          alt="Biotechnology research laboratory (CC BY 2.0)"
+          className="absolute inset-0 h-full w-full object-cover opacity-55"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#081829] via-[#081829]/60 to-[#081829]/35"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#081829]/85 via-transparent to-[#0F2942]/45"
+        />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50/90 px-3.5 py-1.5 text-xs font-semibold shadow-sm backdrop-blur-sm">
-                <Microscope className="h-3.5 w-3.5 text-teal-600" />
-                <ShinyText>Global Microorganism &amp; AMR Research · v{APP_VERSION}</ShinyText>
-              </div>
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-12 sm:px-6 lg:px-10 lg:pb-16">
+          <div className="grid items-end gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-200 backdrop-blur-sm">
+                <Microscope className="h-3.5 w-3.5" />
+                Open Scientific Research Platform · v{APP_VERSION}
+              </p>
 
               <SplitText
-                text="Unified Scientific Intelligence for Global Microorganisms & AMR"
+                text="Microbial Intelligence"
                 as="h1"
-                className="text-3xl font-bold tracking-tight text-[#0F2942] sm:text-4xl lg:text-[46px] lg:leading-[1.1]"
+                stagger={0.07}
+                className="font-display text-[clamp(2.5rem,6.4vw,5.4rem)] font-bold leading-[0.98] tracking-[-0.03em] text-white"
               />
 
-              <BlurText
-                text="Aggregate, validate, standardize, and explore real taxonomy, strain, genome metadata, and laboratory antimicrobial susceptibility records from NCBI, EMBL-EBI, BV-BRC, CARD, GBIF, UniProt, and WHO GLASS."
-                className="mt-5 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base"
-              />
+              <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-200/95 sm:text-lg">
+                An editorial-grade research database uniting verified global microorganism taxonomy,
+                strain-aware genome metadata, and laboratory-confirmed antimicrobial resistance
+                records — with complete provenance and zero fabricated data.
+              </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-9 flex flex-wrap items-center gap-3">
                 <Link
                   to="/microorganisms"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0F2942] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#163A5C] hover:shadow-lg active:scale-[0.98]"
+                  className="v32-pill bg-white px-6 py-3.5 text-sm text-[#0F2942] shadow-lg hover:bg-teal-50"
                 >
-                  <Globe className="h-4 w-4 text-teal-300" />
-                  <span>Explore All {stats?.unique_microorganisms || ''} Microorganisms</span>
+                  <Globe className="h-4 w-4 text-teal-700" />
+                  <span>
+                    Explore {stats?.unique_microorganisms ? stats.unique_microorganisms.toLocaleString() : ''} Microorganisms
+                  </span>
                 </Link>
                 <Link
                   to="/data-center"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white/95 px-5 py-3 text-sm font-semibold text-[#0F2942] transition-all hover:-translate-y-0.5 hover:border-teal-500 hover:bg-teal-50/40 active:scale-[0.98]"
+                  className="v32-pill border border-white/30 bg-white/10 px-6 py-3.5 text-sm text-white backdrop-blur-md hover:bg-white/20"
                 >
-                  <ServerCog className="h-4 w-4 text-teal-700" />
-                  <span>Open Data Center</span>
+                  <ServerCog className="h-4 w-4 text-teal-300" />
+                  <span>Data Import Center</span>
                 </Link>
-              </div>
-
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#0F2942]">
-                  <span className="h-2 w-2 rounded-full bg-teal-500" />
-                  {connectedCount || 8} live open connectors
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-teal-600" />
-                  Zero fabricated data
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-teal-600" />
-                  Full raw provenance
-                </span>
               </div>
             </div>
 
-            {/* Large Tilted Hero Visual Composition */}
-            <div className="lg:col-span-6">
-              <AnimatedContent immediate delay={0.14} distance={20}>
-                <TiltedCard maxTilt={3.5} className="relative">
-                  <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-[#081829] shadow-[0_22px_50px_rgba(8,24,41,0.16)]">
-                    <div className="aspect-[16/11] w-full overflow-hidden">
-                      <img
-                        src="/images/hero-microbiology.jpg"
-                        alt="Biotechnology microbiology laboratory research photography (CC BY 2.0)"
-                        className="h-full w-full object-cover opacity-90 transition-transform duration-700 hover:scale-[1.03]"
-                      />
+            {/* Small Scientific Statistics Column */}
+            <div className="lg:col-span-4">
+              <AnimatedContent immediate delay={0.2} distance={18}>
+                <div className="divide-y divide-white/15 rounded-2xl border border-white/15 bg-[#081829]/55 p-5 backdrop-blur-md">
+                  {[
+                    { label: 'Canonical Microorganisms', val: stats?.unique_microorganisms },
+                    { label: 'Unified AMR Records', val: stats?.amr_records },
+                    { label: 'Genome Metadata Records', val: stats?.genomes },
+                    { label: 'Live Connected Providers', val: connectedCount || null },
+                  ].map((item) => (
+                    <div key={item.label} className="flex items-baseline justify-between py-3 first:pt-1 last:pb-1">
+                      <span className="text-[11px] uppercase tracking-[0.12em] text-slate-300">
+                        {item.label}
+                      </span>
+                      <span className="font-mono-data text-xl font-semibold text-white">
+                        {typeof item.val === 'number' ? <CountUpMetric value={item.val} /> : '—'}
+                      </span>
                     </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#081829]/90 via-[#081829]/25 to-transparent" />
-
-                    {/* Floating Live DB Metrics Overlay */}
-                    <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                      <div className="grid grid-cols-3 gap-2.5">
-                        {[
-                          { lbl: 'Lab AST Records', val: stats?.legacy_ast_records ?? 0 },
-                          { lbl: 'AMR Unified', val: stats?.amr_records ?? 0 },
-                          { lbl: 'Genomes Indexed', val: stats?.genomes ?? 0 },
-                        ].map((m) => (
-                          <div key={m.lbl} className="rounded-xl border border-white/15 bg-[#0F2942]/80 px-3 py-2.5 backdrop-blur-md">
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-200">{m.lbl}</p>
-                            <p className="mt-0.5 font-mono-data text-base font-bold text-white sm:text-lg">
-                              {stats ? <CountUpMetric value={m.val} /> : '—'}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                      <p className="mt-2.5 text-[10px] text-slate-300/90">
-                        Representative open-license laboratory imagery (Wikimedia Commons, CC BY 2.0) · Live SQLite metrics
-                      </p>
-                    </div>
-                  </div>
-                </TiltedCard>
+                  ))}
+                  <p className="pt-3 text-[10px] text-slate-300/80">
+                    Queried live from platform SQLite · CC BY 2.0 lab imagery
+                  </p>
+                </div>
               </AnimatedContent>
             </div>
           </div>
 
-          {/* Live Animated KPI Strip */}
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {[
-              { label: 'Canonical Microorganisms', val: stats?.unique_microorganisms, icon: Microscope, tone: 'text-[#0F2942]' },
-              { label: 'Distinct Strains', val: stats?.strains, icon: Layers, tone: 'text-teal-700' },
-              { label: 'Genome Metadata', val: stats?.genomes, icon: Dna, tone: 'text-sky-700' },
-              { label: 'Unified AMR Records', val: stats?.amr_records, icon: ShieldCheck, tone: 'text-[#0F2942]' },
-              { label: 'Raw Staged Records', val: stats?.imported_records, icon: Database, tone: 'text-teal-700' },
-            ].map((item, idx) => (
-              <AnimatedContent key={item.label} immediate delay={0.06 * idx} distance={14}>
-                <SpotlightCard className="p-4">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500">{item.label}</p>
-                    <item.icon className={`h-4 w-4 ${item.tone}`} strokeWidth={1.75} />
+          <a
+            href="#manifesto"
+            className="mt-10 hidden items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-300/80 transition-colors hover:text-white lg:inline-flex"
+          >
+            <ArrowDown className="h-3.5 w-3.5" />
+            <span>Scroll to explore</span>
+          </a>
+        </div>
+      </section>
+
+      {/* MANIFESTO — Scroll-Linked Word-by-Word Opacity Reveal */}
+      <section id="manifesto" className="mx-auto max-w-5xl px-4 py-24 sm:px-6 lg:px-10 lg:py-32">
+        <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-teal-700">
+          Scientific Manifesto
+        </p>
+        <ScrollRevealText
+          text="Antimicrobial resistance crosses species, laboratories, and borders. Reliable research requires connecting authoritative taxonomy, distinct strains, genomic resistance mechanisms, and real laboratory phenotypes inside one transparent platform — never mixing ontologies with clinical claims."
+          as="h2"
+          className="font-display text-[clamp(1.65rem,3.4vw,2.75rem)] font-semibold leading-[1.24] tracking-[-0.02em] text-[#1A1A1A]"
+        />
+      </section>
+
+      {/* CHAPTER 01: Discover Microorganisms */}
+      <section className="border-t border-[#E5E5E0] bg-white py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <div className="grid items-center gap-12 lg:grid-cols-12">
+            <AnimatedContent className="lg:col-span-5 space-y-6">
+              <p className="font-mono-data text-xs font-semibold tracking-[0.18em] text-teal-700">
+                01 / DISCOVER MICROORGANISMS
+              </p>
+              <h2 className="font-display text-[clamp(1.85rem,3.2vw,2.8rem)] font-bold leading-[1.1] tracking-[-0.025em] text-[#1A1A1A]">
+                Every biological domain, verified at the source.
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+                Browse Bacteria, Viruses, Fungi, Yeasts, Archaea, Parasites, and Protozoa
+                synchronized from UniProt Taxonomy, GBIF Backbone, NCBI Datasets v2, EMBL-EBI ENA,
+                and BV-BRC — complete with synonyms, cross-source IDs, and quality flags.
+              </p>
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                {groupChartData.slice(0, 6).map((g) => {
+                  const Icon = getOrganismIcon(g.name);
+                  return (
+                    <Link
+                      key={g.name}
+                      to={`/microorganisms?group=${encodeURIComponent(g.name)}`}
+                      className="flex items-center justify-between rounded-xl border border-[#E5E5E0] bg-[#F8F8F6] px-3.5 py-2.5 text-xs transition-colors hover:border-teal-400 hover:bg-white"
+                    >
+                      <span className="flex items-center gap-2 font-semibold text-[#1A1A1A]">
+                        <Icon className="h-4 w-4 text-teal-700" />
+                        {g.name}
+                      </span>
+                      <span className="font-mono-data text-slate-500">{g.count.toLocaleString()}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+              <Link to="/microorganisms" className="v32-pill bg-[#0F2942] px-5 py-2.5 text-xs text-white hover:bg-[#163A5C]">
+                Open Full Directory <ArrowRight className="h-3.5 w-3.5 text-teal-300" />
+              </Link>
+            </AnimatedContent>
+
+            <div className="lg:col-span-7">
+              <ParallaxMedia
+                src="/images/cat-bacteria.jpg"
+                alt="Escherichia coli EMB agar culture plate micrograph (CC BY 4.0)"
+                caption="Escherichia coli EMB culture · Open-license Wikimedia Commons (CC BY 4.0)"
+                aspectClass="aspect-[16/10]"
+                className="rounded-3xl border-[#E5E5E0] shadow-[0_20px_50px_rgba(8,24,41,0.08)]"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CHAPTER 02: Explore Biological Classification (Sticky Storytelling) */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start space-y-5">
+            <p className="font-mono-data text-xs font-semibold tracking-[0.18em] text-teal-700">
+              02 / BIOLOGICAL CLASSIFICATION
+            </p>
+            <h2 className="font-display text-[clamp(1.85rem,3vw,2.65rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[#1A1A1A]">
+              Hierarchical taxonomy without silent merging.
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+              Missing ranks remain NULL. Distinct strains are never collapsed into a single
+              species record. Cross-source disagreements are preserved and flagged for curator
+              review.
+            </p>
+            <Link to="/explorer" className="v32-pill border border-[#D8D8D2] bg-white px-5 py-2.5 text-xs text-[#1A1A1A] hover:border-[#0F2942]">
+              Inspect Taxonomy Trees <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="space-y-3 lg:col-span-7">
+            {TAX_RANKS.map((item, idx) => (
+              <AnimatedContent key={item.rank} delay={idx * 0.05} distance={14}>
+                <div className="flex flex-col justify-between gap-2 rounded-2xl border border-[#E5E5E0] bg-white px-6 py-5 transition-all hover:border-teal-300 hover:shadow-sm sm:flex-row sm:items-center">
+                  <div className="flex items-center gap-4">
+                    <span className="font-mono-data text-xs font-bold text-teal-700">0{idx + 1}</span>
+                    <span className="font-display text-base font-bold text-[#1A1A1A]">{item.rank}</span>
                   </div>
-                  <p className="mt-2 font-mono-data text-2xl font-bold text-[#0F2942]">
-                    {typeof item.val === 'number' ? <CountUpMetric value={item.val} /> : '—'}
-                  </p>
-                </SpotlightCard>
+                  <p className="text-xs text-slate-600 sm:text-right">{item.note}</p>
+                </div>
               </AnimatedContent>
             ))}
           </div>
         </div>
       </section>
 
-      {/* SCIENTIFIC VISUAL GALLERY — Organism Categories with Real Microscopy */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <AnimatedContent>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">
-                Microbial Taxonomy &amp; Genomics Gallery
-              </p>
-              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl">
-                Explore real biological domains with verified imagery
-              </h2>
-            </div>
-            <Link to="/microorganisms" className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline">
-              View all {stats?.unique_microorganisms || ''} organisms <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </AnimatedContent>
-
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {SCIENTIFIC_GALLERY.map((cat, idx) => {
-            const Icon = cat.id === 'genomes' ? Dna : getOrganismIcon(cat.group);
-            return (
-              <AnimatedContent key={cat.id} delay={idx * 0.06} distance={20}>
-                <Link to={cat.to} className="group block h-full">
-                  <TiltedCard maxTilt={3} className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:border-teal-300 hover:shadow-[0_14px_30px_rgba(8,24,41,0.1)]">
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F2942]">
-                      <img
-                        src={cat.src}
-                        alt={cat.alt}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.07]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#081829]/70 via-transparent to-transparent" />
-                      <span className="absolute left-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 text-[#0F2942] shadow-sm">
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span className="absolute bottom-2.5 right-2.5 rounded-full bg-[#081829]/75 px-2 py-0.5 text-[10px] font-medium text-teal-100 backdrop-blur-sm">
-                        {cat.license}
-                      </span>
-                    </div>
-                    <div className="flex flex-1 flex-col p-4">
-                      <h3 className="flex items-center justify-between text-sm font-bold text-[#0F2942] group-hover:text-teal-700">
-                        <span>{cat.title}</span>
-                        <ArrowUpRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-teal-600" />
-                      </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{cat.subtitle}</p>
-                    </div>
-                  </TiltedCard>
-                </Link>
-              </AnimatedContent>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* PARALLAX AST LABORATORY SPLIT-SECTION & PIPELINE */}
-      <section className="border-y border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      {/* CHAPTER 03: Understand Antimicrobial Resistance (Full-Width Microscopy Split) */}
+      <section className="relative overflow-hidden bg-[#0F2942] py-20 text-white lg:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-7">
               <ParallaxMedia
                 src="/images/lab-ast-plate.jpg"
-                alt="Antimicrobial susceptibility testing agar disk diffusion plate showing inhibition zones (CC BY-SA 4.0)"
-                caption="Agar diffusion antimicrobial susceptibility testing (AST) · Representative Wikimedia Commons photo (CC BY-SA 4.0)"
-                aspectClass="aspect-[16/11]"
+                alt="Antimicrobial susceptibility testing agar disk diffusion plate (CC BY-SA 4.0)"
+                caption="Kirby-Bauer disk diffusion AST plate · Representative photo (CC BY-SA 4.0)"
+                aspectClass="aspect-[16/10]"
+                className="rounded-3xl border-white/15 shadow-2xl"
               />
             </div>
-            <div className="lg:col-span-6 space-y-6">
-              <AnimatedContent>
-                <div className="inline-flex items-center gap-2 rounded-full bg-navy-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0F2942]">
-                  <PetriDishIcon className="h-4 w-4 text-teal-600" />
-                  <span>Acquisition &amp; Standardization Pipeline</span>
+            <AnimatedContent className="lg:col-span-5 space-y-6">
+              <p className="font-mono-data text-xs font-semibold tracking-[0.18em] text-teal-300">
+                03 / ANTIMICROBIAL RESISTANCE
+              </p>
+              <h2 className="font-display text-[clamp(1.85rem,3.2vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.025em]">
+                Phenotypic truth, separated from genomic ontology.
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-200/90 sm:text-base">
+                Laboratory-confirmed S/I/R phenotypes and MIC distributions are never blended with
+                CARD resistance gene catalogs or aggregate country surveillance rates.
+              </p>
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-200">Phenotypic AST</p>
+                  <p className="mt-1 font-mono-data text-2xl font-bold">
+                    {stats?.amr_by_evidence_type?.phenotypic ? (
+                      <CountUpMetric value={stats.amr_by_evidence_type.phenotypic} />
+                    ) : '—'}
+                  </p>
                 </div>
-                <h2 className="mt-3 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl">
-                  From global scientific repositories to traceable research data
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                  Every imported record passes an explicit, auditable pipeline before reaching the explorer — strictly separating isolate-level lab AST phenotypes from genomic reference ontologies and aggregate surveillance.
-                </p>
-              </AnimatedContent>
-
-              <div className="grid gap-3.5 sm:grid-cols-2">
-                {PIPELINE_STEPS.map((st, idx) => (
-                  <AnimatedContent key={st.num} delay={idx * 0.06} distance={14}>
-                    <div className="rounded-xl border border-slate-200 bg-[#FAFBFD] p-4 transition-colors hover:border-teal-300 hover:bg-white">
-                      <span className="font-mono-data text-xs font-bold text-teal-700">{st.num}</span>
-                      <h3 className="mt-1 text-sm font-bold text-[#0F2942]">{st.title}</h3>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-600">{st.desc}</p>
-                    </div>
-                  </AnimatedContent>
-                ))}
+                <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-200">AMR Ontology</p>
+                  <p className="mt-1 font-mono-data text-2xl font-bold">
+                    {stats?.amr_by_evidence_type?.reference_ontology ? (
+                      <CountUpMetric value={stats.amr_by_evidence_type.reference_ontology} />
+                    ) : '—'}
+                  </p>
+                </div>
               </div>
-            </div>
+              <div className="flex flex-wrap gap-2.5 pt-2">
+                <Link to="/ast-comparison" className="v32-pill bg-teal-500 px-5 py-2.5 text-xs text-white hover:bg-teal-400">
+                  <GitCompareArrows className="h-3.5 w-3.5" /> AST Comparison
+                </Link>
+                <Link to="/amr-analytics" className="v32-pill border border-white/25 bg-white/10 px-5 py-2.5 text-xs text-white hover:bg-white/20">
+                  <BarChart3 className="h-3.5 w-3.5" /> AMR Analytics
+                </Link>
+              </div>
+            </AnimatedContent>
           </div>
         </div>
       </section>
 
-      {/* LIVE DATABASE DISTRIBUTION & CONNECTED SOURCES */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-12">
+      {/* CHAPTER 04 & 05: Global Datasets & Connected Research Databases */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
+        <div className="grid gap-10 lg:grid-cols-12">
           <AnimatedContent className="lg:col-span-5">
-            <SpotlightCard className="h-full p-6">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-700">Live Distribution</p>
-                  <h2 className="mt-0.5 text-lg font-bold text-[#0F2942]">Canonical Taxa by Group</h2>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-teal-800 ring-1 ring-teal-200">
-                  <span className="h-1.5 w-1.5 rounded-full bg-teal-500" /> Live DB
-                </span>
-              </div>
+            <SpotlightCard className="h-full border-[#E5E5E0] p-6">
+              <p className="font-mono-data text-[11px] font-semibold tracking-[0.18em] text-teal-700">
+                04 / GLOBAL DATASETS
+              </p>
+              <h2 className="font-display mt-2 text-2xl font-bold tracking-tight text-[#1A1A1A]">
+                Live distribution across taxa
+              </h2>
+              <p className="mt-1.5 text-xs text-slate-600">
+                Real canonical counts queried directly from SQLite.
+              </p>
               {groupChartData.length > 0 ? (
-                <div className="mt-4 h-64 w-full">
+                <div className="mt-5 h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={groupChartData} layout="vertical" margin={{ top: 0, right: 16, left: 6, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
+                    <BarChart data={groupChartData} layout="vertical" margin={{ top: 0, right: 18, left: 6, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E5E0" horizontal={false} />
                       <XAxis type="number" tick={{ fill: '#64748B', fontSize: 10 }} />
-                      <YAxis type="category" dataKey="name" width={68} tick={{ fill: '#0F2942', fontSize: 11, fontWeight: 600 }} />
-                      <Tooltip contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
-                      <Bar dataKey="count" radius={[0, 4, 4, 0]}>
+                      <YAxis type="category" dataKey="name" width={68} tick={{ fill: '#1A1A1A', fontSize: 11, fontWeight: 600 }} />
+                      <Tooltip contentStyle={{ borderRadius: '10px', fontSize: '12px', border: '1px solid #E5E5E0' }} />
+                      <Bar dataKey="count" radius={[0, 6, 6, 0]}>
                         {groupChartData.map((entry, idx) => (
                           <Cell key={entry.name} fill={BAR_COLORS[idx % BAR_COLORS.length]} />
                         ))}
@@ -456,111 +500,189 @@ export default function Home() {
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="mt-4 space-y-3">{[1, 2, 3, 4].map((i) => <div key={i} className="v3-skeleton h-10 rounded-lg" />)}</div>
+                <div className="mt-5 space-y-3">{[1, 2, 3, 4].map((i) => <div key={i} className="v3-skeleton h-9 rounded-lg" />)}</div>
               )}
             </SpotlightCard>
           </AnimatedContent>
 
-          <AnimatedContent delay={0.08} className="lg:col-span-7">
-            <div className="flex h-full flex-col justify-between">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Provider Ecosystem</p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#0F2942]">
-                  {sources.length || 15} Scientific Sources Tracked Live
-                </h2>
-                <div className="mt-5 grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">
-                  {sources.slice(0, 12).map((s) => (
-                    <div key={s.id} className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 transition-all hover:border-teal-300 hover:shadow-sm">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-mono-data text-[11px] font-bold uppercase text-[#0F2942]">
-                          {s.id.replace('_', '-')}
-                        </span>
-                        <span
-                          className={`h-2 w-2 shrink-0 rounded-full ${
-                            s.connection_status === 'connected'
-                              ? 'bg-teal-500'
-                              : s.connection_status === 'auth_required'
-                                ? 'bg-amber-400'
-                                : s.connection_status === 'restricted'
-                                  ? 'bg-rose-400'
-                                  : 'bg-slate-300'
-                          }`}
-                        />
-                      </div>
-                      <p className="mt-0.5 truncate text-[11px] text-slate-600">{s.provider_name}</p>
-                      <p className="mt-1 font-mono-data text-[10px] text-slate-400">
-                        {s.imported_records_count > 0 ? `${s.imported_records_count.toLocaleString()} staged` : s.connection_status.replace('_', ' ')}
-                      </p>
+          <AnimatedContent delay={0.08} className="lg:col-span-7 flex flex-col justify-between">
+            <div>
+              <p className="font-mono-data text-[11px] font-semibold tracking-[0.18em] text-teal-700">
+                05 / CONNECTED RESEARCH DATABASES
+              </p>
+              <h2 className="font-display mt-2 text-2xl font-bold tracking-tight text-[#1A1A1A] sm:text-3xl">
+                {sources.length || 15} authoritative providers, honestly monitored
+              </h2>
+              <div className="mt-6 grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+                {sources.map((s) => (
+                  <div
+                    key={s.id}
+                    className="rounded-xl border border-[#E5E5E0] bg-white px-3.5 py-2.5 transition-all hover:border-teal-300 hover:shadow-sm"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate font-mono-data text-[11px] font-bold uppercase text-[#1A1A1A]">
+                        {s.id.replace('_', '-')}
+                      </span>
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full ${
+                          s.connection_status === 'connected'
+                            ? 'bg-teal-500'
+                            : s.connection_status === 'auth_required'
+                              ? 'bg-amber-400'
+                              : s.connection_status === 'restricted'
+                                ? 'bg-rose-400'
+                                : 'bg-slate-300'
+                        }`}
+                      />
                     </div>
-                  ))}
-                </div>
+                    <p className="mt-0.5 truncate text-[11px] text-slate-600">{s.provider_name}</p>
+                    <p className="mt-1 font-mono-data text-[10px] text-slate-400">
+                      {s.imported_records_count > 0
+                        ? `${s.imported_records_count.toLocaleString()} staged`
+                        : s.connection_status.replace('_', ' ')}
+                    </p>
+                  </div>
+                ))}
               </div>
-              <div className="mt-5 flex justify-end">
-                <Link to="/data-center" className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:underline">
-                  Manage providers, preview &amp; run imports <ArrowRight className="h-3.5 w-3.5" />
+            </div>
+            <div className="mt-6">
+              <Link to="/data-center" className="v32-pill border border-[#D8D8D2] bg-white px-5 py-2.5 text-xs text-[#1A1A1A] hover:border-[#0F2942]">
+                <Database className="h-3.5 w-3.5 text-teal-700" />
+                Manage Connections &amp; Imports
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </AnimatedContent>
+        </div>
+      </section>
+
+      {/* CHAPTER 06: Analyze Genomic Information */}
+      <section className="border-t border-[#E5E5E0] bg-white py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <div className="grid items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <ParallaxMedia
+                src="/images/cat-genome.jpg"
+                alt="DNA double helix molecular model (Public domain)"
+                caption="DNA double helix reference model · Public domain (Wikimedia Commons)"
+                aspectClass="aspect-[16/11]"
+                className="rounded-3xl border-[#E5E5E0]"
+              />
+            </div>
+            <AnimatedContent className="lg:col-span-6 space-y-6">
+              <p className="font-mono-data text-xs font-semibold tracking-[0.18em] text-teal-700">
+                06 / GENOMIC INFORMATION
+              </p>
+              <h2 className="font-display text-[clamp(1.85rem,3.2vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.025em] text-[#1A1A1A]">
+                Metadata-first genome tracking without archive bloat.
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+                Reference assemblies, BioSample &amp; BioProject accessions, GC content, and
+                curated CARD v4.0.2 &amp; NCBI AMRFinderPlus resistance determinants linked cleanly
+                to each microorganism.
+              </p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {[
+                  { label: 'Genomes', val: stats?.genomes, icon: Dna },
+                  { label: 'CARD Genes', val: stats?.legacy_card_genes, icon: ShieldCheck },
+                  { label: 'Distinct Strains', val: stats?.strains, icon: Layers },
+                ].map((k) => (
+                  <div key={k.label} className="rounded-2xl border border-[#E5E5E0] bg-[#F8F8F6] p-4">
+                    <k.icon className="h-4 w-4 text-teal-700" />
+                    <p className="mt-2 font-mono-data text-xl font-bold text-[#1A1A1A]">
+                      {typeof k.val === 'number' ? <CountUpMetric value={k.val} /> : '—'}
+                    </p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{k.label}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <Link to="/antibiotics" className="v32-pill bg-[#0F2942] px-5 py-2.5 text-xs text-white hover:bg-[#163A5C]">
+                  <Pill className="h-3.5 w-3.5 text-teal-300" /> Antibiotics &amp; Genes
+                </Link>
+                <Link to="/datasets" className="v32-pill border border-[#D8D8D2] bg-white px-5 py-2.5 text-xs text-[#1A1A1A] hover:border-[#0F2942]">
+                  Real Data &amp; ML
                 </Link>
               </div>
-            </div>
-          </AnimatedContent>
+            </AnimatedContent>
+          </div>
         </div>
       </section>
 
-      {/* Capabilities Grid */}
-      <section className="border-t border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <AnimatedContent>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">Platform Modules</p>
-            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0F2942] sm:text-3xl">
-              Every module built for credible biomedical research
+      {/* CHAPTER 07: Support Microbiology Research — Horizontal Microscopy Gallery */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <p className="font-mono-data text-xs font-semibold tracking-[0.18em] text-teal-700">
+              07 / SUPPORT MICROBIOLOGY RESEARCH
+            </p>
+            <h2 className="font-display mt-2 text-[clamp(1.85rem,3vw,2.65rem)] font-bold tracking-[-0.025em] text-[#1A1A1A]">
+              Explore verified imagery &amp; open research tools
             </h2>
-          </AnimatedContent>
-
-          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {CAPABILITIES.map(({ icon: Icon, title, desc, to, cta }, idx) => (
-              <AnimatedContent key={title} delay={idx * 0.05} distance={18}>
-                <SpotlightCard className="flex h-full flex-col p-6">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F2942] text-teal-300 shadow-sm">
-                    <Icon className="h-5 w-5" strokeWidth={1.75} />
-                  </div>
-                  <h3 className="mt-4 text-base font-bold text-[#0F2942]">{title}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{desc}</p>
-                  <Link to={to} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-[#0F2942]">
-                    <span>{cta}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </SpotlightCard>
-              </AnimatedContent>
-            ))}
           </div>
+          <Link to="/reports" className="v32-pill bg-[#0F2942] px-5 py-2.5 text-xs text-white hover:bg-[#163A5C]">
+            <FileText className="h-3.5 w-3.5 text-teal-300" /> Reports &amp; Exports
+          </Link>
+        </div>
 
-          <div className="mt-12">
-            <ImageAttribution />
-          </div>
+        <div
+          data-lenis-prevent
+          className="custom-scrollbar mt-10 flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory"
+        >
+          {GALLERY_STRIP.map((card) => (
+            <Link
+              key={card.id}
+              to={card.to}
+              className="group w-[290px] shrink-0 snap-start overflow-hidden rounded-3xl border border-[#E5E5E0] bg-white transition-all hover:border-teal-300 hover:shadow-[0_16px_38px_rgba(8,24,41,0.09)] sm:w-[320px]"
+            >
+              <div className="relative aspect-[4/3] overflow-hidden bg-[#081829]">
+                <img
+                  src={card.src}
+                  alt={card.alt}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]"
+                />
+                <span className="absolute right-3 top-3 rounded-full bg-[#081829]/75 px-2.5 py-0.5 text-[10px] font-medium text-teal-100 backdrop-blur-sm">
+                  {card.license}
+                </span>
+              </div>
+              <div className="p-5">
+                <h3 className="flex items-center justify-between font-display text-base font-bold text-[#1A1A1A] group-hover:text-teal-700">
+                  <span>{card.title}</span>
+                  <ArrowUpRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-teal-600" />
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{card.subtitle}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        <div className="mt-12">
+          <ImageAttribution />
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200 bg-[#F3F6FA]">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+      {/* Editorial Footer */}
+      <footer className="border-t border-[#E5E5E0] bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10">
+          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-2.5">
               <Dna className="h-4 w-4 text-teal-700" />
-              <span className="text-xs font-bold tracking-wider text-[#0F2942]">{APP_NAME}</span>
-              <span className="rounded bg-[#0F2942]/10 px-1.5 py-0.5 font-mono-data text-[10px] font-semibold text-[#0F2942]">
+              <span className="font-display text-xs font-bold tracking-[0.12em] text-[#1A1A1A]">{APP_NAME}</span>
+              <span className="rounded-full bg-[#F8F8F6] px-2.5 py-0.5 font-mono-data text-[10px] font-semibold text-[#0F2942] ring-1 ring-[#E5E5E0]">
                 v{APP_VERSION}
               </span>
-              <span className="text-xs text-slate-500">Global Microorganism &amp; AMR Intelligence Platform</span>
             </div>
-            <div className="flex flex-wrap gap-4 text-xs font-medium text-slate-500">
-              <Link to="/explorer" className="hover:text-[#0F2942]">Explorer</Link>
-              <Link to="/microorganisms" className="hover:text-[#0F2942]">Microorganisms</Link>
-              <Link to="/data-center" className="hover:text-[#0F2942]">Data Center</Link>
-              <Link to="/dashboard" className="hover:text-[#0F2942]">Dashboard</Link>
-              <Link to="/about" className="hover:text-[#0F2942]">About</Link>
+            <div className="flex flex-wrap gap-5 text-xs font-medium text-slate-600">
+              <Link to="/microorganisms" className="hover:text-[#1A1A1A]">Directory</Link>
+              <Link to="/explorer" className="hover:text-[#1A1A1A]">Explorer</Link>
+              <Link to="/data-center" className="hover:text-[#1A1A1A]">Data Center</Link>
+              <Link to="/dashboard" className="hover:text-[#1A1A1A]">Dashboard</Link>
+              <Link to="/about" className="hover:text-[#1A1A1A]">About</Link>
             </div>
           </div>
-          <p className="mt-4 border-t border-slate-200/80 pt-4 text-[11px] text-slate-500">
-            All statistics shown are queried live from the platform SQLite database. Imagery sourced from open-license Wikimedia Commons repositories (see attribution above). For research &amp; surveillance only — not for clinical prescribing.
+          <p className="mt-6 border-t border-[#E5E5E0] pt-5 text-[11px] text-slate-500">
+            All database statistics shown on this page are queried live from SQLite. Scientific imagery sourced from open-license Wikimedia Commons archives with attribution above. Intended strictly for microbiology research &amp; surveillance — not clinical prescribing.
           </p>
         </div>
       </footer>

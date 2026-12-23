@@ -105,7 +105,7 @@ export default function Navbar({ onMenuOpen }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#E5E5E0] bg-[#F8F8F6]/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
       {/* Left: Menu + Logo/Title */}
       <div className="flex min-w-0 items-center gap-3">
         <button

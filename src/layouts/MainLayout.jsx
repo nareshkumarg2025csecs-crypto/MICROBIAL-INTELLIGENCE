@@ -10,7 +10,7 @@ export default function MainLayout() {
   const { pathname } = useLocation();
 
   return (
-    <div className="flex min-h-screen bg-[#F3F6FA]">
+    <div className="flex min-h-screen bg-[#F8F8F6]">
       <ScrollProgressBar />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
@@ -23,7 +23,7 @@ export default function MainLayout() {
           </div>
         </main>
 
-        <footer className="border-t border-slate-200/80 bg-white px-4 py-4 sm:px-6 lg:px-8">
+        <footer className="border-t border-[#E5E5E0] bg-white px-4 py-4 sm:px-6 lg:px-8">
           <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-2 text-xs text-slate-500 sm:flex-row sm:items-center">
             <p className="flex flex-wrap items-center gap-2">
               <span className="font-bold tracking-wide text-[#0F2942]">{APP_NAME}</span>
