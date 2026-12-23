@@ -191,8 +191,21 @@ export default function Reports() {
       {/* Filter builder */}
       <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-6">
         <select value={filters.organism} onChange={(e) => setFilters({ ...filters, organism: e.target.value })} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
-          <option value="all">All Organisms</option>
-          {(opts?.microorganisms || []).map((o) => <option key={o} value={o}>{o}</option>)}
+          <option value="all">All Microorganisms ({opts?.microorganisms?.length || 0})</option>
+          {opts?.microorganisms_with_ast?.length ? (
+            <>
+              <optgroup label={`With Lab AST Phenotypes (${opts.microorganisms_with_ast.length})`}>
+                {opts.microorganisms_with_ast.map((o) => <option key={o} value={o}>{o}</option>)}
+              </optgroup>
+              {opts.microorganisms_global_only?.length > 0 && (
+                <optgroup label={`Global Taxonomy / Genomes (${opts.microorganisms_global_only.length})`}>
+                  {opts.microorganisms_global_only.map((o) => <option key={o} value={o}>{o}</option>)}
+                </optgroup>
+              )}
+            </>
+          ) : (
+            (opts?.microorganisms || []).map((o) => <option key={o} value={o}>{o}</option>)
+          )}
         </select>
         <select value={filters.antibiotic} onChange={(e) => setFilters({ ...filters, antibiotic: e.target.value })} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
           <option value="all">All Antibiotics</option>

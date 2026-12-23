@@ -77,8 +77,21 @@ export default function AMRAnalytics() {
       {/* Filters */}
       <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
         <select value={organism} onChange={(e) => setOrganism(e.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
-          <option value="all">All Target Microorganisms</option>
-          {(opts?.microorganisms || []).map((o) => <option key={o} value={o}>{o}</option>)}
+          <option value="all">All Microorganisms ({opts?.microorganisms?.length || 0})</option>
+          {opts?.microorganisms_with_ast?.length ? (
+            <>
+              <optgroup label={`With Lab AST Phenotypes (${opts.microorganisms_with_ast.length})`}>
+                {opts.microorganisms_with_ast.map((o) => <option key={o} value={o}>{o}</option>)}
+              </optgroup>
+              {opts.microorganisms_global_only?.length > 0 && (
+                <optgroup label={`Global Taxonomy / Genomes (${opts.microorganisms_global_only.length})`}>
+                  {opts.microorganisms_global_only.map((o) => <option key={o} value={o}>{o}</option>)}
+                </optgroup>
+              )}
+            </>
+          ) : (
+            (opts?.microorganisms || []).map((o) => <option key={o} value={o}>{o}</option>)
+          )}
         </select>
         <select value={country} onChange={(e) => setCountry(e.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
           <option value="all">All Countries</option>
