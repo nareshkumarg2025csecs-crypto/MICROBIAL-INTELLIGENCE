@@ -12,11 +12,15 @@ import {
   Home,
 } from 'lucide-react';
 import { getNotifications, USE_MOCK_DATA } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { DEMO_ORGANISMS, DEMO_ANTIBIOTICS } from '../data/demoData';
 import SearchBar from './SearchBar';
 
 const PAGE_LABELS = {
   '/dashboard': 'Dashboard',
+  '/explorer': 'Global Microorganism Explorer',
+  '/data-center': 'Microorganism Data Center',
+  '/login': 'Account',
   '/microorganisms': 'Microorganisms',
   '/antibiotics': 'Antibiotics',
   '/ast-comparison': 'AST Comparison',
@@ -28,6 +32,7 @@ const PAGE_LABELS = {
 export default function Navbar({ onMenuOpen }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, isAdmin, logout } = useAuth();
   const [query, setQuery] = useState('');
   const [notifications, setNotifications] = useState([]);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -58,7 +63,9 @@ export default function Navbar({ onMenuOpen }) {
 
   const pageTitle = location.pathname.startsWith('/microorganisms/')
     ? 'Microorganism Profile'
-    : PAGE_LABELS[location.pathname] || 'Workspace';
+    : location.pathname.startsWith('/explorer/')
+      ? 'Organism Detail'
+      : PAGE_LABELS[location.pathname] || 'Workspace';
 
   const globalSuggestions = (() => {
     const q = query.trim().toLowerCase();
@@ -227,17 +234,42 @@ export default function Navbar({ onMenuOpen }) {
               <User className="h-3.5 w-3.5" />
             </div>
             <span className="hidden text-xs font-semibold text-[#0F2942] sm:inline">
-              Researcher
+              {user ? user.username : 'Sign In'}
             </span>
+            {user && (
+              <span className={`hidden rounded px-1.5 py-0.5 text-[9px] font-bold uppercase sm:inline ${isAdmin ? 'bg-[#0F2942] text-teal-300' : 'bg-teal-50 text-teal-700'}`}>
+                {user.role}
+              </span>
+            )}
           </button>
 
           {profileOpen && (
             <div className="animate-fade-in absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
               <div className="border-b border-slate-100 bg-slate-50 px-4 py-3">
-                <p className="text-sm font-bold text-[#0F2942]">Member 2 — Frontend</p>
-                <p className="text-xs text-slate-500">Demo Researcher Profile</p>
+                <p className="text-sm font-bold text-[#0F2942]">
+                  {user ? user.full_name || user.username : 'Guest Researcher'}
+                </p>
+                <p className="text-xs text-slate-500">
+                  {user ? `${user.email} (${user.role})` : 'Sign in for Data Center access'}
+                </p>
               </div>
               <div className="p-1.5">
+                <Link
+                  to="/login"
+                  onClick={() => setProfileOpen(false)}
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-teal-700 hover:bg-teal-50"
+                >
+                  <User className="h-4 w-4 text-teal-600" />
+                  {user ? 'Account & Role' : 'Sign In / Register'}
+                </Link>
+                <Link
+                  to="/data-center"
+                  onClick={() => setProfileOpen(false)}
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0F2942]"
+                >
+                  <Info className="h-4 w-4 text-slate-400" />
+                  Data Center
+                </Link>
                 <Link
                   to="/"
                   onClick={() => setProfileOpen(false)}
@@ -254,14 +286,18 @@ export default function Navbar({ onMenuOpen }) {
                   <FileText className="h-4 w-4 text-slate-400" />
                   Reports &amp; Exports
                 </Link>
-                <Link
-                  to="/about"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0F2942]"
-                >
-                  <Info className="h-4 w-4 text-slate-400" />
-                  About &amp; Team Roles
-                </Link>
+                {user && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logout();
+                      setProfileOpen(false);
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                  >
+                    Sign Out
+                  </button>
+                )}
               </div>
             </div>
           )}

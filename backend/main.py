@@ -23,7 +23,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from backend.auth import ensure_env_admin_seed
 from backend.connectors.sources import run_all_checks
+from backend.db import run_migrations
+from backend.routers.auth_router import router as auth_router
+from backend.routers.datacenter_router import router as datacenter_router
+from backend.routers.explorer_router import router as explorer_router
+from backend.scheduler import start_scheduler, stop_scheduler
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "datasets" / "processed"
@@ -41,6 +47,8 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
         "http://localhost:4173",
         "http://127.0.0.1:4173",
     ],
@@ -48,6 +56,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(auth_router)
+app.include_router(datacenter_router)
+app.include_router(explorer_router)
 
 ML_ARTIFACT = None
 VALIDATION_SUMMARY: Dict[str, Any] = {}
@@ -208,6 +220,15 @@ def build_sqlite_db():
 def on_startup():
     load_artifacts()
     build_sqlite_db()
+    # Apply non-destructive migrations for Global Microorganism Data Center & Auth
+    try:
+        applied = run_migrations(DB_PATH)
+        if applied:
+            print(f"[DB] Applied migrations: {', '.join(applied)}")
+        ensure_env_admin_seed()
+        start_scheduler()
+    except Exception as exc:
+        print(f"[warn] Data Center migration/scheduler warning: {exc}")
     # Populate initial non-blocking status snapshot from local cache
     try:
         conn = sqlite3.connect(DB_PATH)
@@ -219,6 +240,11 @@ def on_startup():
             run_all_checks(DB_PATH, live_fetch=False)
     except Exception as exc:
         print(f"[warn] Initial source status snapshot warning: {exc}")
+
+
+@app.on_event("shutdown")
+def on_shutdown():
+    stop_scheduler()
 
 
 def get_conn():

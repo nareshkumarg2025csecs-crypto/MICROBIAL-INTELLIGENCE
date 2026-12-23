@@ -12,11 +12,15 @@ import {
   X,
   Dna,
   Database,
+  Globe,
+  ServerCog,
 } from 'lucide-react';
 import { USE_MOCK_DATA, API_BASE_URL } from '../services/api';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/explorer', label: 'Global Explorer', icon: Globe },
+  { to: '/data-center', label: 'Data Center', icon: ServerCog },
   { to: '/microorganisms', label: 'Microorganisms', icon: Bug },
   { to: '/antibiotics', label: 'Antibiotics', icon: Pill },
   { to: '/ast-comparison', label: 'AST Comparison', icon: GitCompareArrows },

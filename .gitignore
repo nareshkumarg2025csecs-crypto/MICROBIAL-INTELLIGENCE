@@ -9,3 +9,6 @@ __pycache__
 *.pyc
 datasets/raw/
 backend/*.db
+backend/.auth_secret
+backend/*.db-wal
+backend/*.db-shm
