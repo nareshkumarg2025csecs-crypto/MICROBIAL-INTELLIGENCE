@@ -140,8 +140,26 @@ export default function GlobalExplorer() {
 
       {!showOntology ? (
         <>
+          {/* Quick Group Pills */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {GROUPS.map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setFilters({ ...filters, organism_group: g, page: 1 })}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+                  filters.organism_group === g
+                    ? 'bg-[#0F2942] text-white shadow-sm'
+                    : 'border border-slate-200 bg-white text-slate-600 hover:border-teal-400 hover:text-[#0F2942]'
+                }`}
+              >
+                {g === 'all' ? 'All Groups' : g}
+              </button>
+            ))}
+          </div>
+
           {/* Filter Panel */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+          <div className="v3-card p-5 space-y-3">
             <div className="grid gap-3 md:grid-cols-12">
               <div className="md:col-span-5 relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />

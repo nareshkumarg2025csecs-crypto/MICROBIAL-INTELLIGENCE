@@ -1,8 +1,8 @@
 {
   "name": "microbial-intelligence",
   "private": true,
-  "version": "1.0.0",
-  "description": "Multi-laboratory AST and AMR analysis platform (frontend demonstration)",
+  "version": "3.0.0",
+  "description": "Global Microorganism & AMR Intelligence Platform (V3)",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,11 +10,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "axios": "^1.22.0",
+    "gsap": "^3.15.1",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
+    "lenis": "^1.3.32",
     "lucide-react": "^0.475.0",
     "react": "^18.3.1",
+    "react-countup": "^6.5.3",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.0",
     "recharts": "^2.15.0"

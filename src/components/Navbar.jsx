@@ -194,7 +194,7 @@ export default function Navbar({ onMenuOpen }) {
                   </button>
                 )}
               </div>
-              <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto">
+              <ul data-lenis-prevent className="max-h-72 divide-y divide-slate-100 overflow-y-auto">
                 {notifications.length === 0 ? (
                   <li className="px-4 py-6 text-center text-xs text-slate-500">
                     No notifications available.

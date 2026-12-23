@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { fetchExplorerOrganismDetail } from '../services/dataCenterApi';
 import StatusBadge from '../components/StatusBadge';
+import TaxonomyTree from '../components/TaxonomyTree';
+import AnimatedContent from '../components/reactbits/AnimatedContent';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: Info },
@@ -169,30 +171,22 @@ export default function GlobalOrganismDetail() {
 
       {/* TAB 2: Taxonomy */}
       {activeTab === 'taxonomy' && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <h3 className="mb-3 text-sm font-bold text-[#0F2942]">Taxonomic Hierarchy (Missing Values Preserved as NULL)</h3>
-          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-xs">
-            {[
-              ['Domain', org.domain],
-              ['Kingdom', org.kingdom],
-              ['Phylum', org.phylum],
-              ['Class', org.class_name],
-              ['Order', org.order_name],
-              ['Family', org.family],
-              ['Genus', org.genus],
-              ['Species', org.species],
-              ['Subspecies', org.subspecies],
-              ['Parent Tax ID', org.parent_taxonomy_id],
-            ].map(([label, val]) => (
-              <div key={label} className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-                <dt className="text-[10px] font-semibold uppercase text-slate-400">{label}</dt>
-                <dd className={`mt-1 text-sm font-semibold ${val ? 'text-[#0F2942]' : 'text-slate-400 italic'}`}>
-                  {val || 'NULL'}
-                </dd>
+        <AnimatedContent immediate distance={10}>
+          <div className="rounded-xl border border-slate-200 bg-white p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-[#0F2942]">Interactive Taxonomic Hierarchy Tree</h3>
+                <p className="text-xs text-slate-500">Missing ranks are preserved strictly as NULL — never invented.</p>
               </div>
-            ))}
-          </dl>
-        </div>
+              {org.parent_taxonomy_id && (
+                <span className="rounded bg-[#F2F6FA] px-2.5 py-1 font-mono-data text-[11px] font-semibold text-[#0F2942]">
+                  Parent Tax ID: {org.parent_taxonomy_id}
+                </span>
+              )}
+            </div>
+            <TaxonomyTree organism={org} />
+          </div>
+        </AnimatedContent>
       )}
 
       {/* TAB 3: Characteristics */}

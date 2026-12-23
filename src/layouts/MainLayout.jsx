@@ -1,31 +1,36 @@
 import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
+import { APP_NAME, APP_VERSION } from '../config/version';
 
 export default function MainLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { pathname } = useLocation();
 
   return (
-    <div className="flex min-h-screen bg-[#F4F7FA]">
+    <div className="flex min-h-screen bg-[#F3F6FA]">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Navbar onMenuOpen={() => setSidebarOpen(true)} />
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <div className="animate-fade-in mx-auto w-full max-w-7xl">
+          <div key={pathname} className="animate-fade-in mx-auto w-full max-w-7xl">
             <Outlet />
           </div>
         </main>
 
-        <footer className="border-t border-slate-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
+        <footer className="border-t border-slate-200/80 bg-white px-4 py-4 sm:px-6 lg:px-8">
           <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-2 text-xs text-slate-500 sm:flex-row sm:items-center">
-            <p>
-              <span className="font-bold tracking-wide text-[#0F2942]">MICROBIAL INTELLIGENCE</span>{' '}
-              — Multi-Laboratory Microbial &amp; AMR Intelligence Platform
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="font-bold tracking-wide text-[#0F2942]">{APP_NAME}</span>
+              <span className="rounded bg-[#0F2942]/10 px-1.5 py-0.5 font-mono-data text-[10px] font-semibold text-[#0F2942]">
+                v{APP_VERSION}
+              </span>
+              <span className="hidden sm:inline">— Global Microorganism &amp; AMR Research Platform</span>
             </p>
-            <p>Demonstration data only · Not for clinical treatment decisions</p>
+            <p>Research &amp; surveillance data · Provenance tracked · Not for clinical prescribing</p>
           </div>
         </footer>
       </div>

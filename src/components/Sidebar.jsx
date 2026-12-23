@@ -15,7 +15,8 @@ import {
   Globe,
   ServerCog,
 } from 'lucide-react';
-import { USE_MOCK_DATA, API_BASE_URL } from '../services/api';
+import { API_BASE_URL } from '../services/api';
+import { APP_VERSION } from '../config/version';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -78,7 +79,7 @@ export default function Sidebar({ isOpen, onClose }) {
         </div>
 
         {/* Nav Links */}
-        <nav className="custom-scrollbar flex-1 space-y-6 overflow-y-auto px-3 py-5">
+        <nav data-lenis-prevent className="custom-scrollbar flex-1 space-y-6 overflow-y-auto px-3 py-5">
           <div>
             <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
               Navigation
@@ -135,14 +136,19 @@ export default function Sidebar({ isOpen, onClose }) {
         {/* Backend Status */}
         <div className="border-t border-white/10 p-4">
           <div className="rounded-lg bg-white/5 p-3 ring-1 ring-white/10">
-            <div className="flex items-center gap-2">
-              <Database className="h-4 w-4 text-teal-300" strokeWidth={1.75} />
-              <span className="text-xs font-semibold text-white">
-                Live Data Layer Active
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Database className="h-4 w-4 text-teal-300" strokeWidth={1.75} />
+                <span className="text-xs font-semibold text-white">
+                  Live Data Layer
+                </span>
+              </div>
+              <span className="rounded bg-teal-400/20 px-1.5 py-0.5 font-mono-data text-[9px] font-bold text-teal-200">
+                v{APP_VERSION}
               </span>
             </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
-              6 live modules powered by {API_BASE_URL}
+            <p className="mt-1 truncate text-[11px] leading-relaxed text-slate-300" title={API_BASE_URL}>
+              {API_BASE_URL}
             </p>
           </div>
         </div>

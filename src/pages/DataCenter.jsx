@@ -1,6 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Cell,
+} from 'recharts';
+import {
   Database,
   RefreshCw,
   Play,
@@ -420,6 +430,7 @@ export default function DataCenter() {
         <StatCard
           label="Unique Microorganisms"
           value={(stats?.unique_microorganisms || 0).toLocaleString()}
+          numericValue={stats?.unique_microorganisms || 0}
           subtext={`Synonyms: ${(stats?.synonyms || 0).toLocaleString()} · Strains: ${(stats?.strains || 0).toLocaleString()}`}
           icon={Database}
           tone="navy"
@@ -428,6 +439,7 @@ export default function DataCenter() {
         <StatCard
           label="Genome Metadata"
           value={(stats?.genomes || 0).toLocaleString()}
+          numericValue={stats?.genomes || 0}
           subtext="Selective metadata (no bloat)"
           icon={Layers}
           tone="teal"
@@ -436,19 +448,74 @@ export default function DataCenter() {
         <StatCard
           label="AMR Records (Unified)"
           value={(stats?.amr_records || 0).toLocaleString()}
+          numericValue={stats?.amr_records || 0}
           subtext={`Phenotypic: ${stats?.amr_by_evidence_type?.phenotypic || 0} · Ontology: ${stats?.amr_by_evidence_type?.reference_ontology || 0}`}
           icon={ShieldCheck}
-          tone="navy"
+          tone="blue"
           tag="AMR"
         />
         <StatCard
-          label="Providers / Import Jobs"
-          value={`${sources.length} / ${stats?.import_jobs || 0}`}
-          subtext={`Staged raw: ${(stats?.imported_records || 0).toLocaleString()}`}
+          label="Staged Raw Records"
+          value={(stats?.imported_records || 0).toLocaleString()}
+          numericValue={stats?.imported_records || 0}
+          subtext={`${sources.length} providers · ${stats?.import_jobs || 0} jobs`}
           icon={Activity}
           tone="amber"
           tag="Live"
         />
+      </div>
+
+      {/* Live Visual Breakdown Charts */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="v3-card p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-[#0F2942]">Canonical Taxa by Organism Group</h3>
+              <p className="text-[11px] text-slate-500">Real counts from microorganisms table</p>
+            </div>
+            <StatusBadge label="Live DB" variant="teal" />
+          </div>
+          <div className="h-52 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={Object.entries(stats?.by_organism_group || {}).map(([name, count]) => ({ name, count }))} margin={{ top: 4, right: 12, left: -16, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="name" tick={{ fill: '#475569', fontSize: 11 }} />
+                <YAxis tick={{ fill: '#475569', fontSize: 11 }} />
+                <Tooltip contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
+                <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                  {Object.keys(stats?.by_organism_group || {}).map((k, idx) => (
+                    <Cell key={k} fill={['#0F2942', '#0D9488', '#0284C7', '#0F766E', '#1D4B7A', '#0369A1', '#64748B'][idx % 7]} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="v3-card p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-[#0F2942]">AMR Records by Evidence Category</h3>
+              <p className="text-[11px] text-slate-500">Phenotypic AST strictly separated from reference ontology</p>
+            </div>
+            <StatusBadge label="Validated" variant="navy" />
+          </div>
+          <div className="h-52 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={Object.entries(stats?.amr_by_evidence_type || {}).map(([name, count]) => ({ name: name.replace('_', ' '), count }))} margin={{ top: 4, right: 12, left: -10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="name" tick={{ fill: '#475569', fontSize: 11 }} />
+                <YAxis tick={{ fill: '#475569', fontSize: 11 }} />
+                <Tooltip contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
+                <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                  <Cell fill="#0D9488" />
+                  <Cell fill="#0F2942" />
+                  <Cell fill="#0284C7" />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       </div>
 
       {/* Tabs */}
