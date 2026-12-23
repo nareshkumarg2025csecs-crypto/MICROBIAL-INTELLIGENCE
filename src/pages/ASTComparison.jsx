@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import {
   ResponsiveContainer,
   BarChart,
@@ -186,9 +186,26 @@ export default function ASTComparison() {
               onChange={(e) => setOrganism(e.target.value)}
               className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
             >
-              {(opts?.microorganisms || ['Escherichia coli', 'Klebsiella pneumoniae', 'Staphylococcus aureus']).map((o) => (
-                <option key={o} value={o}>{o}</option>
-              ))}
+              {opts?.microorganisms_with_ast?.length ? (
+                <>
+                  <optgroup label={`With Lab AST Phenotypes (${opts.microorganisms_with_ast.length})`}>
+                    {opts.microorganisms_with_ast.map((o) => (
+                      <option key={o} value={o}>{o}</option>
+                    ))}
+                  </optgroup>
+                  {opts.microorganisms_global_only?.length > 0 && (
+                    <optgroup label={`Global Taxonomy / Genomes (${opts.microorganisms_global_only.length})`}>
+                      {opts.microorganisms_global_only.map((o) => (
+                        <option key={o} value={o}>{o}</option>
+                      ))}
+                    </optgroup>
+                  )}
+                </>
+              ) : (
+                (opts?.microorganisms || ['Escherichia coli', 'Klebsiella pneumoniae', 'Staphylococcus aureus']).map((o) => (
+                  <option key={o} value={o}>{o}</option>
+                ))
+              )}
             </select>
           </div>
           <div>
@@ -245,6 +262,23 @@ export default function ASTComparison() {
           </div>
         </div>
       </div>
+
+      {/* Empty notice for taxonomy-only organisms without lab AST rows yet */}
+      {data && !loading && data.rows?.length === 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-xs text-slate-700">
+          <span>
+            <strong className="italic text-[#0F2942]">{organism}</strong> is present in the global microorganism database as a taxonomy/genome record, with no isolate-level laboratory AST rows imported yet.
+          </span>
+          <div className="flex gap-2">
+            <Link to={`/explorer?q=${encodeURIComponent(organism)}`} className="rounded-lg bg-[#0F2942] px-3 py-1.5 font-semibold text-white">
+              Open in Global Explorer
+            </Link>
+            <Link to="/data-center" className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-[#0F2942]">
+              Import Lab AST
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Compatibility Warning */}
       {data && (

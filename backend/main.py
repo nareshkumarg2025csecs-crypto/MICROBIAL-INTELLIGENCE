@@ -367,8 +367,21 @@ def datasets_summary():
 
     conn = get_conn()
     try:
+        ast_orgs = [r[0] for r in conn.execute("SELECT DISTINCT microorganism FROM ast_records WHERE microorganism != '' ORDER BY 1")]
+        all_orgs = list(ast_orgs)
+        global_only_orgs = []
+        if conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='microorganisms'").fetchone():
+            ast_lower = {o.strip().lower() for o in ast_orgs}
+            for r in conn.execute("SELECT DISTINCT scientific_name FROM microorganisms WHERE scientific_name != '' ORDER BY 1"):
+                name = r[0]
+                if name.strip().lower() not in ast_lower:
+                    global_only_orgs.append(name)
+            all_orgs = sorted(set(ast_orgs + global_only_orgs))
+
         filter_options = {
-            "microorganisms": [r[0] for r in conn.execute("SELECT DISTINCT microorganism FROM ast_records WHERE microorganism != '' ORDER BY 1")],
+            "microorganisms": all_orgs,
+            "microorganisms_with_ast": ast_orgs,
+            "microorganisms_global_only": global_only_orgs,
             "antibiotics": [r[0] for r in conn.execute("SELECT DISTINCT antibiotic_name FROM ast_records WHERE antibiotic_name != '' ORDER BY 1")],
             "countries": [r[0] for r in conn.execute("SELECT DISTINCT country FROM ast_records WHERE country != '' ORDER BY 1")],
             "sources": [r[0] for r in conn.execute("SELECT DISTINCT data_source FROM ast_records WHERE data_source != '' ORDER BY 1")],
