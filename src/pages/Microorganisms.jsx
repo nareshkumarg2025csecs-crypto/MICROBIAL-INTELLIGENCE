@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, RotateCcw, LayoutGrid, List, Loader2, AlertTriangle, Globe } from 'lucide-react';
 import { fetchLiveMicroorganisms, REAL_API_BASE_URL } from '../services/realDataApi';
+import { getOrganismIcon } from '../components/ScientificIcons';
+import { getOrganismVisual } from '../utils/organismMedia';
 import PageHeader from '../components/PageHeader';
 import LiveDataBar from '../components/LiveDataBar';
 import SearchBar from '../components/SearchBar';
@@ -17,7 +19,7 @@ export default function Microorganisms() {
   const [search, setSearch] = useState(searchParams.get('q') || '');
   const [letter, setLetter] = useState('all');
   const [gram, setGram] = useState('all');
-  const [group, setGroup] = useState('all');
+  const [group, setGroup] = useState(searchParams.get('group') || 'all');
   const [hasAst, setHasAst] = useState('all');
   const [viewMode, setViewMode] = useState('grid');
   const [payload, setPayload] = useState(null);
@@ -316,24 +318,30 @@ export default function Microorganisms() {
         </div>
       ) : viewMode === 'grid' ? (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {organisms.map((org) => (
-            <SpotlightCard key={org.id} className="flex h-full flex-col p-5">
-              <div className="flex h-full flex-col">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="rounded bg-[#0F2942] px-2 py-0.5 font-mono-data text-[11px] font-semibold text-teal-300">
-                    {org.code}
+          {organisms.map((org) => {
+            const OrgIcon = getOrganismIcon(org.organism_group);
+            const vis = getOrganismVisual(org.organism_group);
+            return (
+            <SpotlightCard key={org.id} className="flex h-full flex-col overflow-hidden">
+              <div className="relative h-20 w-full overflow-hidden bg-[#081829]">
+                <img src={vis.src} alt={vis.alt} loading="lazy" className="h-full w-full object-cover opacity-50 transition-transform duration-500 hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#081829]/85 via-[#081829]/30 to-transparent" />
+                <div className="absolute inset-x-4 bottom-2.5 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded bg-white/15 px-2 py-0.5 font-mono-data text-[11px] font-semibold text-teal-200 backdrop-blur-sm">
+                    <OrgIcon className="h-3.5 w-3.5" /> {org.code}
                   </span>
                   <div className="flex flex-wrap justify-end gap-1.5">
                     {org.has_ast_data ? (
-                      <StatusBadge label={org.gram_stain} />
+                      <StatusBadge label="Lab AST" variant="teal" />
                     ) : (
                       <StatusBadge label={org.quality_state || 'Source-reported'} variant="navy" />
                     )}
                     <StatusBadge label={org.organism_group || org.category} variant={org.has_ast_data ? 'neutral' : 'teal'} />
                   </div>
                 </div>
-
-                <h3 className="mt-3 text-lg font-bold italic text-[#0F2942]">
+              </div>
+              <div className="flex h-full flex-col p-5">
+                <h3 className="text-lg font-bold italic text-[#0F2942]">
                   {org.scientific_name}
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -464,7 +472,8 @@ export default function Microorganisms() {
                 )}
               </div>
             </SpotlightCard>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <DataTable columns={tableColumns} rows={organisms} initialSortKey="total_records" initialSortDir="desc" pageSize={20} />

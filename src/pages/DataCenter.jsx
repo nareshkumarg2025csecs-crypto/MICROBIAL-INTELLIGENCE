@@ -425,6 +425,30 @@ export default function DataCenter() {
         </div>
       )}
 
+      {/* Compact Scientific Hero Strip */}
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-[#081829] px-6 py-5 text-white">
+        <img
+          src="/images/cat-genome.jpg"
+          alt="DNA double helix molecular model (Public domain)"
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover opacity-25"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081829]/95 via-[#0F2942]/80 to-[#0F766E]/45" />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-teal-300">
+              Global Acquisition Engine · Live Status
+            </p>
+            <p className="mt-0.5 text-sm font-semibold text-white">
+              Multi-format import pipeline (REST · Parquet · CSV · TSV · JSON · XLSX · ZIP) with immutable raw staging
+            </p>
+          </div>
+          <Link to="/explorer" className="rounded-lg border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm hover:bg-white/20">
+            Open Global Explorer →
+          </Link>
+        </div>
+      </div>
+
       {/* Live Database KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard

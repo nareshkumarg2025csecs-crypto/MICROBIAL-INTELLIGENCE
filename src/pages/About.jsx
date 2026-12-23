@@ -13,6 +13,7 @@ import { submitContactMessage } from '../services/api';
 import { TEAM_MEMBERS } from '../data/demoData';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
+import ImageAttribution from '../components/ImageAttribution';
 
 const DATA_SOURCES = [
   {
@@ -313,6 +314,8 @@ export default function About() {
           </form>
         </section>
       </div>
+
+      <ImageAttribution />
     </div>
   );
 }

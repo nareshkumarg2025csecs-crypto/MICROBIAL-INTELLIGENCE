@@ -17,8 +17,11 @@ import {
   fetchExplorerAmrOntology,
   getExplorerExportUrl,
 } from '../services/dataCenterApi';
+import { SCIENTIFIC_GALLERY } from '../utils/organismMedia';
+import { getOrganismIcon } from '../components/ScientificIcons';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
+import AnimatedContent from '../components/reactbits/AnimatedContent';
 
 const GROUPS = ['all', 'Bacteria', 'Virus', 'Fungus', 'Yeast', 'Archaea', 'Parasite', 'Protozoa', 'Other'];
 
@@ -140,6 +143,38 @@ export default function GlobalExplorer() {
 
       {!showOntology ? (
         <>
+          {/* Visual Category Strip */}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {SCIENTIFIC_GALLERY.filter((c) => c.id !== 'genomes').concat([
+              { id: 'all', group: 'all', title: 'All Taxa', subtitle: 'Bacteria, Viruses, Fungi, Yeasts, Archaea & Parasites', src: '/images/cat-genome.jpg', alt: 'Genomic research model', license: 'Public domain' },
+            ]).map((cat) => {
+              const Icon = getOrganismIcon(cat.group === 'all' ? 'bacteria' : cat.group);
+              const active = filters.organism_group === cat.group;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setFilters({ ...filters, organism_group: cat.group, page: 1 })}
+                  className={`group relative overflow-hidden rounded-xl border text-left transition-all ${
+                    active ? 'border-teal-500 ring-2 ring-teal-500/25 shadow-md' : 'border-slate-200 hover:border-teal-300'
+                  }`}
+                >
+                  <div className="relative h-24 w-full overflow-hidden bg-[#0F2942]">
+                    <img src={cat.src} alt={cat.alt} loading="lazy" className="h-full w-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-105" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#081829]/90 via-[#081829]/45 to-transparent" />
+                    <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 text-white">
+                      <div>
+                        <p className="text-xs font-bold leading-tight">{cat.title}</p>
+                        <p className="text-[10px] text-teal-200">{cat.group === 'all' ? 'Show entire DB' : `Filter: ${cat.group}`}</p>
+                      </div>
+                      <Icon className="h-4 w-4 shrink-0 text-teal-300" />
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
           {/* Quick Group Pills */}
           <div className="flex flex-wrap items-center gap-1.5">
             {GROUPS.map((g) => (
@@ -231,13 +266,22 @@ export default function GlobalExplorer() {
                   <tbody className="divide-y divide-slate-100">
                     {result.microorganisms.length === 0 ? (
                       <tr><td colSpan={9} className="px-4 py-10 text-center text-slate-500">No microorganisms match your filters. Import datasets from the Microorganism Data Center.</td></tr>
-                    ) : result.microorganisms.map((m) => (
+                    ) : result.microorganisms.map((m) => {
+                      const OrgIcon = getOrganismIcon(m.organism_group);
+                      return (
                       <tr key={m.id} className="hover:bg-slate-50/70">
                         <td className="px-4 py-3">
-                          <Link to={`/explorer/${m.id}`} className="font-bold italic text-[#0F2942] hover:text-teal-700">
-                            {m.scientific_name}
-                          </Link>
-                          {m.common_name && <p className="text-[11px] text-slate-500">{m.common_name}</p>}
+                          <div className="flex items-center gap-2.5">
+                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F2F6FA] text-[#0F2942]">
+                              <OrgIcon className="h-4 w-4" />
+                            </span>
+                            <div>
+                              <Link to={`/explorer/${m.id}`} className="font-bold italic text-[#0F2942] hover:text-teal-700">
+                                {m.scientific_name}
+                              </Link>
+                              {m.common_name && <p className="text-[11px] text-slate-500">{m.common_name}</p>}
+                            </div>
+                          </div>
                         </td>
                         <td className="px-4 py-3">
                           <StatusBadge label={m.organism_group} variant="navy" />
@@ -265,7 +309,8 @@ export default function GlobalExplorer() {
                           </Link>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

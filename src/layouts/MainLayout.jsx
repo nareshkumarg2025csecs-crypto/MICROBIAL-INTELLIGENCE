@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
+import ScrollProgressBar from '../components/reactbits/ScrollProgressBar';
 import { APP_NAME, APP_VERSION } from '../config/version';
 
 export default function MainLayout() {
@@ -10,6 +11,7 @@ export default function MainLayout() {
 
   return (
     <div className="flex min-h-screen bg-[#F3F6FA]">
+      <ScrollProgressBar />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex min-w-0 flex-1 flex-col">

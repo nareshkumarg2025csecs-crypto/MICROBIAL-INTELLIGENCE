@@ -24,6 +24,8 @@ import {
   Loader2,
 } from 'lucide-react';
 import { getDashboardData } from '../services/api';
+import { fetchDataCenterStats } from '../services/dataCenterApi';
+import CountUpMetric from '../components/reactbits/CountUpMetric';
 import PageHeader from '../components/PageHeader';
 import DemoDataBanner from '../components/DemoDataBanner';
 import StatCard from '../components/StatCard';
@@ -33,12 +35,14 @@ import DataTable from '../components/DataTable';
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
+  const [liveStats, setLiveStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    fetchDataCenterStats().then((st) => { if (active) setLiveStats(st); }).catch(() => {});
     getDashboardData()
       .then((res) => {
         if (active) {
@@ -150,6 +154,46 @@ export default function Dashboard() {
       />
 
       <DemoDataBanner />
+
+      {/* Live Repository Visual Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-[#081829] text-white shadow-sm">
+        <img
+          src="/images/lab-ast-plate.jpg"
+          alt="Agar disk diffusion antimicrobial susceptibility testing plate (CC BY-SA 4.0)"
+          loading="lazy"
+          className="h-full w-full object-cover opacity-35 absolute inset-0"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081829]/95 via-[#0F2942]/80 to-transparent" />
+        <div className="relative z-10 flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
+          <div className="max-w-xl">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-teal-300">
+              Live Research Database Available
+            </p>
+            <h3 className="mt-1 text-lg font-bold">
+              {liveStats ? (
+                <>
+                  Explore <CountUpMetric value={liveStats.unique_microorganisms} /> canonical microorganisms,{' '}
+                  <CountUpMetric value={liveStats.genomes} /> genomes &amp;{' '}
+                  <CountUpMetric value={liveStats.amr_records} /> unified AMR records
+                </>
+              ) : (
+                'Explore the live global microorganism & AMR repository'
+              )}
+            </h3>
+            <p className="mt-1 text-xs text-slate-200/90">
+              Jump directly to real imported scientific datasets from NCBI, EMBL-EBI, BV-BRC, CARD v4.0.2, GBIF, UniProt &amp; WHO GLASS.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Link to="/microorganisms" className="rounded-lg bg-teal-500 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-400">
+              All Microorganisms
+            </Link>
+            <Link to="/data-center" className="rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-sm hover:bg-white/20">
+              Data Center
+            </Link>
+          </div>
+        </div>
+      </div>
 
       {/* 4 Required KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

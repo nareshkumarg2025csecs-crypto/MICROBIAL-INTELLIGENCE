@@ -15,6 +15,8 @@ import {
   FileSearch,
 } from 'lucide-react';
 import { fetchExplorerOrganismDetail } from '../services/dataCenterApi';
+import { getOrganismVisual } from '../utils/organismMedia';
+import { getOrganismIcon } from '../components/ScientificIcons';
 import StatusBadge from '../components/StatusBadge';
 import TaxonomyTree from '../components/TaxonomyTree';
 import AnimatedContent from '../components/reactbits/AnimatedContent';
@@ -73,6 +75,8 @@ export default function GlobalOrganismDetail() {
   }
 
   const { organism: org, synonyms, external_ids, strains, characteristics, genomes, antimicrobial_resistance: amr, references, provenance } = data;
+  const visual = getOrganismVisual(org.organism_group);
+  const OrgIcon = getOrganismIcon(org.organism_group);
 
   return (
     <div className="space-y-6">
@@ -80,38 +84,57 @@ export default function GlobalOrganismDetail() {
         <ArrowLeft className="h-4 w-4" /> Back to Global Microorganism Explorer
       </Link>
 
-      {/* Header */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge label={org.organism_group} variant="navy" />
-          <StatusBadge label={org.quality_state} variant={org.quality_state === 'Verified' ? 'teal' : org.quality_state === 'Conflicting' ? 'Reserve' : 'Watch'} />
-          {org.rank && <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-slate-600">{org.rank}</span>}
-          {org.canonical_taxonomy_id && (
-            <span className="rounded bg-teal-50 px-2 py-0.5 font-mono-data text-[11px] font-semibold text-teal-800">
-              {org.taxonomy_authority || 'tax'}:{org.canonical_taxonomy_id}
-            </span>
-          )}
-        </div>
-        <h2 className="mt-3 text-3xl font-bold italic text-[#0F2942]">{org.scientific_name}</h2>
-        {org.common_name && <p className="mt-1 text-sm text-slate-600">Common name: {org.common_name}</p>}
-        {org.conflict_notes && (
-          <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900">
-            <strong>Taxonomic Conflict Detected:</strong> {org.conflict_notes}
-          </div>
-        )}
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {[
-            ['Synonyms', synonyms.length],
-            ['Strains', strains.length],
-            ['Genomes', genomes.length],
-            ['AMR Records', amr.length],
-            ['References', references.length],
-          ].map(([lbl, val]) => (
-            <div key={lbl} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <p className="text-[10px] font-semibold uppercase text-slate-500">{lbl}</p>
-              <p className="mt-1 font-mono-data text-lg font-bold text-[#0F2942]">{val}</p>
+      {/* Rich Scientific Photographic Header */}
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="relative h-44 w-full overflow-hidden bg-[#081829] sm:h-52">
+          <img
+            src={visual.src}
+            alt={visual.alt}
+            className="h-full w-full object-cover opacity-55"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#081829] via-[#081829]/55 to-transparent" />
+          <span className="absolute right-4 top-4 rounded-full bg-[#081829]/75 px-3 py-1 text-[10px] font-medium text-teal-100 backdrop-blur-sm">
+            {visual.label} · not strain-specific
+          </span>
+          <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-teal-200 backdrop-blur-sm">
+                <OrgIcon className="h-4 w-4" />
+              </span>
+              <StatusBadge label={org.organism_group} variant="teal" />
+              <StatusBadge label={org.quality_state} variant={org.quality_state === 'Verified' ? 'teal' : org.quality_state === 'Conflicting' ? 'Reserve' : 'Watch'} />
+              {org.rank && <span className="rounded bg-white/15 px-2 py-0.5 text-[11px] font-semibold uppercase text-slate-100">{org.rank}</span>}
+              {org.canonical_taxonomy_id && (
+                <span className="rounded bg-teal-500/25 px-2 py-0.5 font-mono-data text-[11px] font-semibold text-teal-100 ring-1 ring-teal-300/30">
+                  {org.taxonomy_authority || 'tax'}:{org.canonical_taxonomy_id}
+                </span>
+              )}
             </div>
-          ))}
+            <h2 className="mt-2.5 text-2xl font-bold italic sm:text-3xl">{org.scientific_name}</h2>
+            {org.common_name && <p className="mt-0.5 text-sm text-teal-100/90">Common name: {org.common_name}</p>}
+          </div>
+        </div>
+
+        <div className="p-5 sm:p-6">
+          {org.conflict_notes && (
+            <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900">
+              <strong>Taxonomic Conflict Detected:</strong> {org.conflict_notes}
+            </div>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              ['Synonyms', synonyms.length],
+              ['Strains', strains.length],
+              ['Genomes', genomes.length],
+              ['AMR Records', amr.length],
+              ['References', references.length],
+            ].map(([lbl, val]) => (
+              <div key={lbl} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <p className="text-[10px] font-semibold uppercase text-slate-500">{lbl}</p>
+                <p className="mt-1 font-mono-data text-lg font-bold text-[#0F2942]">{val}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
