@@ -138,19 +138,35 @@ export default function GlobalOrganismDetail() {
         </div>
       </section>
 
-      {/* 8 Required Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-slate-200 pb-3">
-        {TABS.map(({ id: tid, label, icon: Icon }) => (
-          <button
-            key={tid}
-            type="button"
-            onClick={() => setActiveTab(tid)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold ${activeTab === tid ? 'bg-[#0F2942] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-teal-400'}`}
-          >
-            <Icon className={`h-3.5 w-3.5 ${activeTab === tid ? 'text-teal-300' : 'text-slate-400'}`} />
-            {label}
-          </button>
-        ))}
+      {/* 8 Required Tabs with Live Record Counts */}
+      <div className="flex flex-wrap gap-1.5 border-b border-black/[0.08] pb-3">
+        {TABS.map(({ id: tid, label, icon: Icon }) => {
+          const tabCounts = {
+            overview: synonyms.length + external_ids.length,
+            taxonomy: [org.domain, org.kingdom, org.phylum, org.class_name, org.order_name, org.family, org.genus, org.species].filter(Boolean).length,
+            characteristics: characteristics.length,
+            strains: strains.length,
+            genomes: genomes.length,
+            amr: amr.length,
+            references: references.length,
+            provenance: provenance.length,
+          };
+          const count = tabCounts[tid] ?? 0;
+          return (
+            <button
+              key={tid}
+              type="button"
+              onClick={() => setActiveTab(tid)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all ${activeTab === tid ? 'bg-[#0F2942] text-white shadow-sm' : 'border border-black/[0.08] bg-white text-slate-600 hover:border-teal-400 hover:text-[#0F2942]'}`}
+            >
+              <Icon className={`h-3.5 w-3.5 ${activeTab === tid ? 'text-teal-300' : 'text-slate-400'}`} />
+              <span>{label}</span>
+              <span className={`ml-0.5 rounded-full px-1.5 py-0.5 font-mono-data text-[10px] font-bold ${activeTab === tid ? 'bg-white/15 text-teal-200' : count > 0 ? 'bg-teal-50 text-teal-700' : 'bg-slate-100 text-slate-400'}`}>
+                {count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* TAB 1: Overview */}
