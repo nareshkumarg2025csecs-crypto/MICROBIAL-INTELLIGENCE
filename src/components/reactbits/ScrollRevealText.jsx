@@ -20,16 +20,16 @@ export default function ScrollRevealText({
       const targets = ref.current.querySelectorAll('[data-rv-word]');
       gsap.fromTo(
         targets,
-        { opacity: 0.22 },
+        { opacity: 0.2 },
         {
           opacity: 1,
           ease: 'none',
-          stagger: 0.08,
+          stagger: 0.06,
           scrollTrigger: {
             trigger: ref.current,
-            start: 'top 84%',
-            end: 'bottom 48%',
-            scrub: 0.4,
+            start: 'top 86%',
+            end: 'bottom 42%',
+            scrub: 0.55,
           },
         }
       );

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ResponsiveContainer,
@@ -40,6 +40,7 @@ import SpotlightCard from '../components/reactbits/SpotlightCard';
 import ParallaxMedia from '../components/reactbits/ParallaxMedia';
 import CountUpMetric from '../components/reactbits/CountUpMetric';
 import ScrollProgressBar from '../components/reactbits/ScrollProgressBar';
+import { gsap, useGSAP, prefersReducedMotion } from '../motion/gsapConfig';
 
 const NAV_LINKS = [
   { to: '/microorganisms', label: 'Directory' },
@@ -78,6 +79,30 @@ export default function Home() {
   const [scrolled, setScrolled] = useState(false);
   const [stats, setStats] = useState(null);
   const [sources, setSources] = useState([]);
+  const heroRef = useRef(null);
+  const heroBgRef = useRef(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion() || !heroRef.current || !heroBgRef.current) return;
+      gsap.fromTo(
+        heroBgRef.current,
+        { y: 0, scale: 1.04 },
+        {
+          y: 96,
+          scale: 1.1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
+    },
+    { scope: heroRef }
+  );
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -220,83 +245,97 @@ export default function Home() {
         )}
       </header>
 
-      {/* 0. CINEMATIC FULL-VIEWPORT HERO (100svh) */}
-      <section className="relative flex min-h-[100svh] items-end overflow-hidden bg-[#081829] pt-24 text-white">
-        <img
-          src="/images/hero-microbiology.jpg"
-          alt="Biotechnology research laboratory (CC BY 2.0)"
-          className="absolute inset-0 h-full w-full object-cover opacity-55"
-        />
+      {/* 0. VITALIS-INSPIRED FULL-VIEWPORT HERO (100svh) fading into #F8F8F6 */}
+      <section
+        ref={heroRef}
+        className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#F8F8F6] pt-20 text-[#1A1A1A]"
+      >
+        {/* Softly blurred, masked parallax backdrop */}
         <div
+          ref={heroBgRef}
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#081829] via-[#081829]/60 to-[#081829]/35"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#081829]/85 via-transparent to-[#0F2942]/45"
-        />
+          className="pointer-events-none absolute inset-0 overflow-hidden will-change-transform"
+        >
+          <img
+            src="/images/hero-microbiology.jpg"
+            alt="Biotechnology research laboratory (CC BY 2.0)"
+            className="h-full w-full object-cover object-center opacity-55 blur-[2px] saturate-[0.88]"
+          />
+          {/* Top-to-bottom veil fading smoothly into #F8F8F6 cream surface */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(8,24,41,0.52) 0%, rgba(15,41,66,0.34) 36%, rgba(248,248,246,0.72) 76%, #F8F8F6 100%)',
+            }}
+          />
+        </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-12 sm:px-6 lg:px-10 lg:pb-16">
-          <div className="grid items-end gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-200 backdrop-blur-sm">
-                <Microscope className="h-3.5 w-3.5" />
-                Open Scientific Research Platform · v{APP_VERSION}
-              </p>
+        {/* Massive Editorial Brand Title across the top half */}
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 lg:px-10 lg:pt-10">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#081829]/40 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-100 backdrop-blur-md">
+            <Microscope className="h-3.5 w-3.5 text-teal-300" />
+            Open Scientific Research Platform · v{APP_VERSION}
+          </p>
 
-              <SplitText
-                text="Microbial Intelligence"
-                as="h1"
-                stagger={0.07}
-                className="font-display text-[clamp(2.5rem,6.4vw,5.4rem)] font-bold leading-[0.98] tracking-[-0.03em] text-white"
-              />
+          <SplitText
+            text="Microbial Intelligence"
+            as="h1"
+            stagger={0.06}
+            className="font-display w-full text-[clamp(2.25rem,8.2vw,8rem)] font-bold leading-[0.94] tracking-[-0.04em] text-white drop-shadow-[0_2px_24px_rgba(8,24,41,0.28)]"
+          />
+        </div>
 
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-200/95 sm:text-lg">
+        {/* Bottom half resting cleanly over the #F8F8F6 surface fade */}
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-10 pt-14 sm:px-6 lg:px-10 lg:pb-14">
+          <div className="grid items-end gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="max-w-2xl text-base leading-relaxed text-[#1A1A1A] sm:text-lg">
                 An editorial-grade research database uniting verified global microorganism taxonomy,
                 strain-aware genome metadata, and laboratory-confirmed antimicrobial resistance
                 records — with complete provenance and zero fabricated data.
               </p>
 
-              <div className="mt-9 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
                   to="/microorganisms"
-                  className="v32-pill bg-white px-6 py-3.5 text-sm text-[#0F2942] shadow-lg hover:bg-teal-50"
+                  className="v32-pill bg-[#1A1A1A] px-6 py-3.5 text-sm text-white shadow-sm hover:bg-[#0F2942]"
                 >
-                  <Globe className="h-4 w-4 text-teal-700" />
+                  <Globe className="h-4 w-4 text-teal-300" />
                   <span>
                     Explore {stats?.unique_microorganisms ? stats.unique_microorganisms.toLocaleString() : ''} Microorganisms
                   </span>
                 </Link>
                 <Link
                   to="/data-center"
-                  className="v32-pill border border-white/30 bg-white/10 px-6 py-3.5 text-sm text-white backdrop-blur-md hover:bg-white/20"
+                  className="v32-pill vitalis-glass px-6 py-3.5 text-sm text-[#1A1A1A] hover:bg-white"
                 >
-                  <ServerCog className="h-4 w-4 text-teal-300" />
+                  <ServerCog className="h-4 w-4 text-teal-700" />
                   <span>Data Import Center</span>
                 </Link>
               </div>
             </div>
 
-            {/* Small Scientific Statistics Column */}
-            <div className="lg:col-span-4">
+            {/* Glassmorphic Scientific Statistics Column */}
+            <div className="lg:col-span-5">
               <AnimatedContent immediate delay={0.2} distance={18}>
-                <div className="divide-y divide-white/15 rounded-2xl border border-white/15 bg-[#081829]/55 p-5 backdrop-blur-md">
+                <div className="vitalis-glass divide-y divide-black/[0.08] rounded-2xl p-5 shadow-[0_8px_32px_rgba(8,24,41,0.06)]">
                   {[
                     { label: 'Canonical Microorganisms', val: stats?.unique_microorganisms },
                     { label: 'Unified AMR Records', val: stats?.amr_records },
                     { label: 'Genome Metadata Records', val: stats?.genomes },
                     { label: 'Live Connected Providers', val: connectedCount || null },
                   ].map((item) => (
-                    <div key={item.label} className="flex items-baseline justify-between py-3 first:pt-1 last:pb-1">
-                      <span className="text-[11px] uppercase tracking-[0.12em] text-slate-300">
+                    <div key={item.label} className="flex items-baseline justify-between py-2.5 first:pt-0.5 last:pb-0.5">
+                      <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#666666]">
                         {item.label}
                       </span>
-                      <span className="font-mono-data text-xl font-semibold text-white">
+                      <span className="font-mono-data text-lg font-semibold text-[#1A1A1A]">
                         {typeof item.val === 'number' ? <CountUpMetric value={item.val} /> : '—'}
                       </span>
                     </div>
                   ))}
-                  <p className="pt-3 text-[10px] text-slate-300/80">
+                  <p className="pt-2.5 text-[10px] text-[#666666]">
                     Queried live from platform SQLite · CC BY 2.0 lab imagery
                   </p>
                 </div>
@@ -306,7 +345,7 @@ export default function Home() {
 
           <a
             href="#manifesto"
-            className="mt-10 hidden items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-300/80 transition-colors hover:text-white lg:inline-flex"
+            className="mt-8 hidden items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-[#666666] transition-colors hover:text-[#1A1A1A] lg:inline-flex"
           >
             <ArrowDown className="h-3.5 w-3.5" />
             <span>Scroll to explore</span>
@@ -314,20 +353,37 @@ export default function Home() {
         </div>
       </section>
 
-      {/* MANIFESTO — Scroll-Linked Word-by-Word Opacity Reveal */}
-      <section id="manifesto" className="mx-auto max-w-5xl px-4 py-24 sm:px-6 lg:px-10 lg:py-32">
-        <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-teal-700">
-          Scientific Manifesto
-        </p>
-        <ScrollRevealText
-          text="Antimicrobial resistance crosses species, laboratories, and borders. Reliable research requires connecting authoritative taxonomy, distinct strains, genomic resistance mechanisms, and real laboratory phenotypes inside one transparent platform — never mixing ontologies with clinical claims."
-          as="h2"
-          className="font-display text-[clamp(1.65rem,3.4vw,2.75rem)] font-semibold leading-[1.24] tracking-[-0.02em] text-[#1A1A1A]"
-        />
+      {/* MANIFESTO — 10+ style left micro-stat callout + Scroll-Linked Word Opacity Reveal */}
+      <section id="manifesto" className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-10 lg:py-32">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-3">
+            <div className="border-t border-black/[0.08] pt-5">
+              <p className="font-display text-[clamp(2.4rem,4vw,3.4rem)] font-semibold leading-none tracking-[-0.03em] text-[#1A1A1A]">
+                {sources.length || 15}+
+              </p>
+              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#666666]">
+                Global Scientific Providers
+              </p>
+              <p className="mt-4 text-xs leading-relaxed text-[#666666]">
+                Verified public taxonomy, genomic ontology &amp; laboratory AST archives integrated in one auditable layer.
+              </p>
+            </div>
+          </div>
+          <div className="lg:col-span-9">
+            <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-teal-700">
+              Scientific Manifesto
+            </p>
+            <ScrollRevealText
+              text="Antimicrobial resistance crosses species, laboratories, and borders. Reliable research requires connecting authoritative taxonomy, distinct strains, genomic resistance mechanisms, and real laboratory phenotypes inside one transparent platform — never mixing ontologies with clinical claims."
+              as="h2"
+              className="font-display text-[clamp(1.65rem,3.2vw,2.65rem)] font-semibold leading-[1.26] tracking-[-0.02em] text-[#1A1A1A]"
+            />
+          </div>
+        </div>
       </section>
 
       {/* CHAPTER 01: Discover Microorganisms */}
-      <section className="border-t border-[#E5E5E0] bg-white py-20 lg:py-28">
+      <section className="border-t border-black/[0.08] bg-white py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <AnimatedContent className="lg:col-span-5 space-y-6">
@@ -557,7 +613,7 @@ export default function Home() {
       </section>
 
       {/* CHAPTER 06: Analyze Genomic Information */}
-      <section className="border-t border-[#E5E5E0] bg-white py-20 lg:py-28">
+      <section className="border-t border-black/[0.08] bg-white py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
@@ -663,7 +719,7 @@ export default function Home() {
       </section>
 
       {/* Editorial Footer */}
-      <footer className="border-t border-[#E5E5E0] bg-white">
+      <footer className="border-t border-black/[0.08] bg-white">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10">
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-2.5">

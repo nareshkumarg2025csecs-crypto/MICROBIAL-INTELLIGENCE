@@ -7,7 +7,8 @@
 
   --color-paper: #f8f8f6;
   --color-ink: #1a1a1a;
-  --color-line: #e5e5e0;
+  --color-ink-muted: #666666;
+  --color-line: rgba(0, 0, 0, 0.08);
 
   --color-navy-950: #081829;
   --color-navy-900: #0f2942;
@@ -78,15 +79,26 @@
 /* Scientific surface tokens */
 .v3-card {
   background: #ffffff;
-  border: 1px solid #e5e5e0;
+  border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(26, 26, 26, 0.03), 0 6px 20px rgba(8, 24, 41, 0.025);
+  box-shadow: 0 1px 2px rgba(26, 26, 26, 0.025), 0 6px 20px rgba(8, 24, 41, 0.02);
   transition: border-color 0.24s ease, box-shadow 0.24s ease, transform 0.24s ease;
 }
 
 .v3-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 10px 28px rgba(8, 24, 41, 0.06);
+  border-color: rgba(0, 0, 0, 0.14);
+  box-shadow: 0 10px 28px rgba(8, 24, 41, 0.055);
+}
+
+.vitalis-hairline {
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+.vitalis-glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .v32-pill {
