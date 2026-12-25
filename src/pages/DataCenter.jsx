@@ -501,14 +501,14 @@ export default function DataCenter() {
           </div>
           <div className="h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={Object.entries(stats?.by_organism_group || {}).map(([name, count]) => ({ name, count }))} margin={{ top: 4, right: 12, left: -16, bottom: 0 }}>
+              <BarChart data={Object.entries(stats?.by_organism_group || {}).map(([name, count]) => ({ name, count }))} margin={{ top: 4, right: 12, left: -10, bottom: 16 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="name" tick={{ fill: '#475569', fontSize: 11 }} />
+                <XAxis dataKey="name" interval={0} tick={{ fill: '#334155', fontSize: 10.5, fontWeight: 500 }} angle={-18} textAnchor="end" height={44} />
                 <YAxis tick={{ fill: '#475569', fontSize: 11 }} />
-                <Tooltip contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
+                <Tooltip formatter={(v) => [`${Number(v).toLocaleString()} canonical taxa`, 'Imported']} contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
                 <Bar dataKey="count" radius={[4, 4, 0, 0]}>
                   {Object.keys(stats?.by_organism_group || {}).map((k, idx) => (
-                    <Cell key={k} fill={['#0F2942', '#0D9488', '#0284C7', '#0F766E', '#1D4B7A', '#0369A1', '#64748B'][idx % 7]} />
+                    <Cell key={k} fill={['#0F2942', '#0D9488', '#0284C7', '#0F766E', '#1D4B7A', '#0369A1', '#475569', '#64748B'][idx % 8]} />
                   ))}
                 </Bar>
               </BarChart>

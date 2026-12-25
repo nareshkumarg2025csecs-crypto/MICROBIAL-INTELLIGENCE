@@ -437,27 +437,30 @@ def list_microorganisms(
             """
         ).fetchall()
 
-        # Load all global canonical microorganisms (if migration table exists)
+        # Load all global canonical microorganisms with fast pre-aggregated lookup maps
         global_by_norm = {}
         global_rows = []
         has_global_table = conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name='microorganisms'"
         ).fetchone()
         if has_global_table:
-            global_rows = conn.execute(
-                """
-                SELECT m.*,
-                       (SELECT COUNT(*) FROM microorganism_strains st WHERE st.microorganism_id = m.id) AS strain_count,
-                       (SELECT COUNT(*) FROM microorganism_genomes g WHERE g.microorganism_id = m.id) AS genome_count,
-                       (SELECT COUNT(*) FROM antimicrobial_resistance a WHERE a.microorganism_id = m.id) AS amr_count,
-                       (SELECT MAX(c.gram_stain) FROM microorganism_characteristics c WHERE c.microorganism_id = m.id) AS char_gram,
-                       (SELECT GROUP_CONCAT(DISTINCT r.source_id) FROM data_references r WHERE r.microorganism_id = m.id) AS global_sources
-                FROM microorganisms m
-                ORDER BY m.scientific_name ASC
-                """
-            ).fetchall()
-            for gr in global_rows:
-                global_by_norm[str(gr["scientific_name"]).strip().lower()] = dict(gr)
+            strain_counts = dict(conn.execute("SELECT microorganism_id, COUNT(*) FROM microorganism_strains GROUP BY microorganism_id").fetchall())
+            genome_counts = dict(conn.execute("SELECT microorganism_id, COUNT(*) FROM microorganism_genomes GROUP BY microorganism_id").fetchall())
+            amr_counts = dict(conn.execute("SELECT microorganism_id, COUNT(*) FROM antimicrobial_resistance WHERE microorganism_id IS NOT NULL GROUP BY microorganism_id").fetchall())
+            char_grams = dict(conn.execute("SELECT microorganism_id, MAX(gram_stain) FROM microorganism_characteristics GROUP BY microorganism_id").fetchall())
+            ref_sources = dict(conn.execute("SELECT microorganism_id, GROUP_CONCAT(DISTINCT source_id) FROM data_references GROUP BY microorganism_id").fetchall())
+
+            raw_rows = conn.execute("SELECT * FROM microorganisms ORDER BY scientific_name ASC").fetchall()
+            for gr in raw_rows:
+                gd = dict(gr)
+                mid = gd["id"]
+                gd["strain_count"] = strain_counts.get(mid, 0)
+                gd["genome_count"] = genome_counts.get(mid, 0)
+                gd["amr_count"] = amr_counts.get(mid, 0)
+                gd["char_gram"] = char_grams.get(mid)
+                gd["global_sources"] = ref_sources.get(mid)
+                global_rows.append(gd)
+                global_by_norm[str(gd["scientific_name"]).strip().lower()] = gd
 
         results = []
         seen_norms = set()
