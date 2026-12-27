@@ -1,113 +1,105 @@
-# 🧬 Microbial Intelligence
+# 🧬 MICROBIAL INTELLIGENCE
 
-### Global Microbiology, Antimicrobial Resistance & Scientific Research Intelligence Platform
+<h3 align="center">GLOBAL MICROBIOLOGY • ANTIMICROBIAL RESISTANCE • SCIENTIFIC INTELLIGENCE</h3>
 
-\<p align="center">
-&#x20; \<strong>Connecting Microbiology, Bioinformatics, Data Science and Antimicrobial Resistance Research.\</strong>
-\</p>
+<p align="center">
+  <img src="https://images.unsplash.com/photo-1579154204601-01588f351e67?w=1400&h=420&fit=crop" width="100%" alt="Scientific laboratory research">
+</p>
 
-\<p align="center">
-&#x20; ![React]\([https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white](https://img.shields.io/badge/React-18-61DAFB?logo=react\&logoColor=white))
-&#x20; ![Python]\([https://img.shields.io/badge/Python-FastAPI-3776AB?logo=python&logoColor=white](https://img.shields.io/badge/Python-FastAPI-3776AB?logo=python\&logoColor=white))
-&#x20; ![SQLite]\([https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite\&logoColor=white))
-&#x20; ![Machine Learning]\([https://img.shields.io/badge/ML-XGBoost-orange](https://img.shields.io/badge/ML-XGBoost-orange))
-&#x20; ![Vite]\([https://img.shields.io/badge/Build-Vite-646CFF?logo=vite&logoColor=white](https://img.shields.io/badge/Build-Vite-646CFF?logo=vite\&logoColor=white))
-\</p>
+<p align="center">
+  <strong>Transforming Microbial Data into Scientific Intelligence.</strong>
+  <br>
+  A unified research platform for microbial exploration, antimicrobial susceptibility testing, resistance surveillance and machine learning.
+</p>
 
-\<p align="center">
-&#x20; ![Research]\([https://img.shields.io/badge/Domain-Scientific%20Research-0D9488](https://img.shields.io/badge/Domain-Scientific%20Research-0D9488))
-&#x20; ![AMR]\([https://img.shields.io/badge/Focus-Antimicrobial%20Resistance-2563EB](https://img.shields.io/badge/Focus-Antimicrobial%20Resistance-2563EB))
-&#x20; ![Status]\([https://img.shields.io/badge/Status-Research%20Prototype-blue](https://img.shields.io/badge/Status-Research%20Prototype-blue))
-\</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/RESEARCH-MICROBIOLOGY-087E8B?style=flat-square">
+  <img src="https://img.shields.io/badge/DOMAIN-AMR%20INTELLIGENCE-164E63?style=flat-square">
+  <img src="https://img.shields.io/badge/STATUS-RESEARCH%20PROTOTYPE-2563EB?style=flat-square">
+</p>
 
----
-
-## 1. Introduction
-
-**Microbial Intelligence** is an integrated microbiology and antimicrobial resistance (AMR) research platform developed to collect, organize, standardize, explore, and analyse scientific microbial data.
-
-Microbiological information is distributed across research databases, genomic repositories, laboratory datasets, and international surveillance systems. This fragmentation makes it difficult to investigate microbial characteristics, compare antimicrobial susceptibility results, identify resistance patterns, and understand geographical trends.
-
-Microbial Intelligence brings these capabilities together through a unified research environment combining:
-
-- Microbial taxonomy and organism exploration.
-- Antimicrobial susceptibility testing (AST).
-- Antimicrobial resistance analytics.
-- Antibiotic and resistance-gene intelligence.
-- Genomic and biological information.
-- Global surveillance datasets.
-- Scientific data management.
-- Machine-learning-based retrospective susceptibility prediction.
-- Research reporting and data exports.
-
-The platform integrates modern web technologies, scientific data processing, database engineering, and machine learning to support microbiological research and data-driven investigation.
-
-### Vision
-
-To create a unified scientific intelligence platform that makes microbiological information more accessible, structured, searchable, and useful for researchers.
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=react,python,fastapi,sqlite,sklearn,vite,tailwind,git&theme=light" alt="Technology stack">
+</p>
 
 ---
 
-## 2. Problem Statement
+## 🧫 01 — ABOUT THE PROJECT
 
-Microbiology and antimicrobial resistance research face several data-related challenges.
+**Microbial Intelligence** is a full-stack scientific research and analytics platform designed to integrate microbiological information, antimicrobial resistance datasets, laboratory susceptibility observations, genomic resistance information and machine-learning capabilities.
 
-**Fragmented scientific information**
+The platform addresses the fragmentation of microbiological information across scientific repositories, laboratory datasets, genomic databases and international surveillance systems.
 
-Microbial taxonomy, genomic information, AST observations, and resistance surveillance data are maintained across separate repositories.
+It provides researchers with a centralized environment to:
 
-**Inconsistent scientific standards**
+- Explore microorganisms and their taxonomy.
+- Investigate antibiotics and resistance mechanisms.
+- Compare antimicrobial susceptibility testing results.
+- Analyse antimicrobial resistance trends.
+- Explore scientific and genomic datasets.
+- Manage scientific data imports and validation.
+- Generate analytical research reports.
+- Evaluate machine-learning models for retrospective susceptibility prediction.
 
-Different laboratories use different testing methods, units, and antimicrobial susceptibility interpretation standards.
+### 🎯 Project Vision
 
-**Limited data interoperability**
-
-Combining information from multiple providers requires extensive cleaning, normalization, and validation.
-
-**Difficult resistance analysis**
-
-Understanding resistance patterns across organisms, antibiotics, laboratories, and geographical regions requires structured analytical tools.
-
-**Data-quality limitations**
-
-Missing metadata, duplicate records, inconsistent organism names, and incompatible measurements can affect research conclusions.
-
-**Limited unified research environments**
-
-Researchers often need multiple tools to explore organisms, compare AST observations, investigate resistance mechanisms, and generate reports.
-
-### Our Approach
-
-Microbial Intelligence addresses these challenges through a modular platform that combines scientific data integration, quality-controlled processing, structured storage, interactive exploration, analytical visualization, and experimental machine learning.
+To develop a unified scientific intelligence ecosystem that transforms fragmented microbiological data into structured, accessible and research-oriented knowledge.
 
 ---
 
-## 3. Platform Capabilities
+## 🔬 02 — THE PROBLEM WE ADDRESS
 
-| Module                        | Primary Function                                              |
-| ----------------------------- | ------------------------------------------------------------- |
-| Dashboard                     | Overview of microbial datasets and analytical indicators      |
-| Global Microorganism Explorer | Search and explore microbial organisms                        |
-| Organism Profiles             | Structured organism, strain, genome, and taxonomy information |
-| Antibiotics                   | Antibiotic classes and resistance-related information         |
-| AST Comparison                | Comparative laboratory susceptibility analysis                |
-| AMR Analytics                 | Resistance trends and geographical analysis                   |
-| Data Center                   | Scientific dataset management and imports                     |
-| Reports                       | Research summaries and data exports                           |
-| Authentication                | Researcher and administrator access                           |
-| ML Pipeline                   | Retrospective antimicrobial susceptibility prediction         |
+<p align="center">
+  <img src="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=1100&h=350&fit=crop" width="100%" alt="Scientific laboratory research">
+</p>
+
+Microbiology and antimicrobial resistance research face several challenges:
+
+| Challenge | Research Gap |
+|---|---|
+| Fragmented Data | Scientific information is distributed across multiple repositories. |
+| Inconsistent Standards | Laboratories use different testing methods and interpretation standards. |
+| Data Interoperability | Scientific datasets require extensive cleaning and standardization. |
+| Resistance Analysis | Comparing organisms, antibiotics and regions is complex. |
+| Data Quality | Missing metadata, duplicates and conflicting records affect research. |
+| Limited Integration | Researchers frequently switch between independent tools. |
+
+**Our solution:** A unified platform combining scientific data integration, quality assessment, structured storage, interactive analytics and machine-learning experimentation.
 
 ---
 
-## 4. System Architecture
+## 🧬 03 — PLATFORM OVERVIEW
 
-The platform follows a modular full-stack architecture with separate frontend, backend, scientific processing, database, and machine-learning components.
+<p align="center">
+  <img src="https://img.shields.io/badge/01-DASHBOARD-0F766E?style=for-the-badge">
+  <img src="https://img.shields.io/badge/02-EXPLORER-0F766E?style=for-the-badge">
+  <img src="https://img.shields.io/badge/03-AST%20ANALYSIS-0F766E?style=for-the-badge">
+</p>
 
-### High-Level Architecture
+| Module | Description |
+|---|---|
+| 📊 Dashboard | Research statistics, distributions and analytical overview |
+| 🦠 Global Explorer | Microorganism search, taxonomy and scientific records |
+| 🧬 Organism Profiles | Organism characteristics, strains and genome information |
+| 💊 Antibiotics | Antibiotic classifications and resistance information |
+| 🧪 AST Comparison | Laboratory susceptibility comparisons |
+| 🌍 AMR Analytics | Resistance trends and geographical analysis |
+| 🗄️ Data Center | Dataset imports, source configuration and validation |
+| 📑 Reports | Scientific reporting and data exports |
+| 🔐 Authentication | Administrator and researcher access |
+| 🤖 ML Pipeline | Retrospective susceptibility prediction |
+
+---
+
+## 🏗️ 04 — SYSTEM ARCHITECTURE
+
+<p align="center">
+  <img src="https://img.shields.io/badge/ARCHITECTURE-FULL%20STACK%20SCIENTIFIC%20PLATFORM-164E63?style=for-the-badge">
+</p>
 
 ```mermaid
 flowchart TB
-    subgraph SOURCES["Scientific Data Sources"]
+    subgraph DS["SCIENTIFIC DATA SOURCES"]
         A["BV-BRC"]
         B["WHO GLASS"]
         C["CDC"]
@@ -117,359 +109,265 @@ flowchart TB
         G["ICMR NHRDR"]
     end
 
-    subgraph PROCESSING["Data Engineering Layer"]
+    subgraph DP["DATA ENGINEERING"]
         H["Data Acquisition"]
-        I["Cleaning and Validation"]
-        J["Taxonomy and Unit Standardization"]
-        K["Deduplication and Quality Assessment"]
+        I["Cleaning & Validation"]
+        J["Standardization"]
+        K["Quality Assessment"]
     end
 
-    subgraph STORAGE["Research Data Warehouse"]
-        L[("SQLite Database")]
-        M["AST Observations"]
-        N["Genomic Resistance"]
+    subgraph DB["SCIENTIFIC DATA WAREHOUSE"]
+        L[("SQLite")]
+        M["AST Records"]
+        N["Resistance Records"]
         O["Surveillance Data"]
         P["MIC Reference Data"]
-        Q["Organism and Genome Records"]
+        Q["Microorganisms & Genomes"]
     end
 
-    subgraph BACKEND["Backend Services"]
-        R["FastAPI REST API"]
-        S["Authentication and RBAC"]
-        T["Data Center Services"]
-        U["Analytics and ML Services"]
+    subgraph BE["BACKEND SERVICES"]
+        R["FastAPI"]
+        S["Authentication & RBAC"]
+        T["Data Center"]
+        U["Analytics & ML"]
     end
 
-    subgraph FRONTEND["Frontend Application"]
-        V["React Interface"]
+    subgraph FE["FRONTEND"]
+        V["React Application"]
         W["Researcher Workspace"]
-        X["Administrator Workspace"]
-        Y["Scientific Dashboards"]
+        X["Admin Workspace"]
+        Y["Analytics Dashboard"]
     end
 
-    SOURCES --> H
-    H --> I --> J --> K
-    K --> L
+    DS --> H
+    H --> I --> J --> K --> L
     L --> M
     L --> N
     L --> O
     L --> P
     L --> Q
-
     L --> R
     R --> S
     R --> T
     R --> U
-
     R --> V
     V --> W
     V --> X
     V --> Y
 ```
 
-### Architectural Components
+### Architecture Layers
 
-| Layer        | Responsibility                               |
-| ------------ | -------------------------------------------- |
-| Data Sources | Scientific and surveillance information      |
-| Acquisition  | Data retrieval and source integration        |
-| Processing   | Cleaning, standardization, and validation    |
-| Database     | Structured scientific data persistence       |
-| Backend      | APIs, authentication, imports, and analytics |
-| Frontend     | Research dashboards and exploration          |
-| ML Services  | Model training and evaluation                |
-| Reporting    | Research exports and analytical summaries    |
+| Layer | Technologies / Responsibilities |
+|---|---|
+| Data Acquisition | Scientific data sources and connectors |
+| Data Processing | Pandas, NumPy, standardization and validation |
+| Database | SQLite, structured research records |
+| Backend | Python, FastAPI, Pydantic |
+| Frontend | React, Vite, Tailwind CSS |
+| Visualization | Recharts |
+| Machine Learning | Scikit-learn, XGBoost |
+| Reporting | jsPDF, Excel, CSV and JSON |
 
 ---
 
-## 5. Scientific Data Integration
+## 🌐 05 — SCIENTIFIC DATA INTEGRATION
 
-The platform references multiple scientific and public-health resources to support microbial research.
+<p align="center">
+  <img src="https://images.unsplash.com/photo-1530210124550-912dc1381cb8?w=1100&h=330&fit=crop" width="100%" alt="Scientific data research">
+</p>
 
-| Data Source | Purpose                                                           |
-| ----------- | ----------------------------------------------------------------- |
-| BV-BRC      | Bacterial and viral bioinformatics information                    |
-| WHO GLASS   | Global antimicrobial resistance surveillance                      |
-| CDC         | Antimicrobial resistance and MIC reference information            |
-| CARD        | Antibiotic resistance ontology and genomic resistance information |
-| NCBI        | Biological sequences, taxonomy, and genomic references            |
-| AMRnet      | Antimicrobial resistance data exploration                         |
-| ICMR NHRDR  | Indian health research data resources                             |
+The platform references multiple scientific and public-health resources.
 
-The platform distinguishes between imported records, processed datasets, source-reported information, and manually reviewed records.
+<p align="center">
+  <img src="https://img.shields.io/badge/BV--BRC-BIOINFORMATICS-2563EB?style=flat-square">
+  <img src="https://img.shields.io/badge/WHO-GLASS-009688?style=flat-square">
+  <img src="https://img.shields.io/badge/CDC-PUBLIC%20HEALTH-2563EB?style=flat-square">
+  <img src="https://img.shields.io/badge/CARD-RESISTANCE%20DATABASE-7C3AED?style=flat-square">
+  <img src="https://img.shields.io/badge/NCBI-BIOLOGICAL%20DATA-0F766E?style=flat-square">
+  <img src="https://img.shields.io/badge/AMRNET-AMR%20RESEARCH-0891B2?style=flat-square">
+  <img src="https://img.shields.io/badge/ICMR-INDIA-DC6B19?style=flat-square">
+</p>
 
-Access restrictions, source provenance, attribution, and redistribution requirements are considered during integration.
+| Source | Research Application |
+|---|---|
+| BV-BRC | Bacterial and viral bioinformatics |
+| WHO GLASS | Global antimicrobial resistance surveillance |
+| CDC | AMR and MIC reference information |
+| CARD | Antibiotic resistance ontology |
+| NCBI | Taxonomy and genomic references |
+| AMRnet | AMR data exploration |
+| ICMR NHRDR | Indian health research data resources |
 
 ### Scientific Evidence Separation
 
-A fundamental design principle is that different scientific evidence types must not be treated as interchangeable.
+The platform maintains separate categories for:
 
-```mermaid
-flowchart TD
-    A["Scientific Evidence"] --> B["Phenotypic AST"]
-    A --> C["Genomic Resistance"]
-    A --> D["Population Surveillance"]
-    A --> E["MIC Reference Data"]
+- **Phenotypic evidence:** Laboratory AST observations.
+- **Genotypic evidence:** Genomic resistance records.
+- **Surveillance evidence:** Population-level resistance aggregates.
+- **Reference evidence:** MIC reference distributions.
 
-    B --> F["Laboratory Susceptibility Evidence"]
-    C --> G["Genetic Resistance Evidence"]
-    D --> H["Population-Level Trends"]
-    E --> I["Reference Distributions"]
-```
-
-This separation helps prevent inappropriate comparisons between laboratory susceptibility results, genomic resistance markers, and population-level surveillance statistics.
+This distinction is important because these evidence types cannot automatically be treated as equivalent.
 
 ---
 
-## 6. Processed Dataset Overview
+## 📈 06 — DATASET OVERVIEW
 
-The current processed AST dataset is based on BV-BRC laboratory observations.
+<p align="center">
+  <img src="https://img.shields.io/badge/PROCESSED%20AST%20DATA-12%2C236%20OBSERVATIONS-0F766E?style=for-the-badge">
+</p>
 
-### Dataset Statistics
+### Current Dataset Statistics
 
-| Metric                              | Records |
-| ----------------------------------- | ------: |
-| Original rows inspected             |  12,473 |
-| Cleaned AST observations            |  12,236 |
-| Exact duplicates removed            |     237 |
-| Incompatible unit or standard flags |   1,974 |
-| Missing susceptibility values       |     401 |
+| Metric | Value |
+|---|---:|
+| Original BV-BRC rows inspected | 12,473 |
+| Cleaned AST observations | **12,236** |
+| Exact duplicates removed | 237 |
+| Incompatible unit or standard flags | 1,974 |
+| Missing susceptibility values | 401 |
 
 ### Organism Distribution
 
-| Organism                | Observations |
-| ----------------------- | -----------: |
-| *Escherichia coli*      |        5,159 |
-| *Klebsiella pneumoniae* |        4,288 |
-| *Staphylococcus aureus* |        2,789 |
-| **Total**               |   **12,236** |
+| Microorganism | Observations |
+|---|---:|
+| *Escherichia coli* | 5,159 |
+| *Klebsiella pneumoniae* | 4,288 |
+| *Staphylococcus aureus* | 2,789 |
 
 ### Susceptibility Distribution
 
 | Classification | Observations |
-| -------------- | -----------: |
-| Susceptible    |        6,321 |
-| Resistant      |        5,105 |
-| Intermediate   |          409 |
-| Not Available  |          401 |
+|---|---:|
+| Susceptible | 6,321 |
+| Resistant | 5,105 |
+| Intermediate | 409 |
+| Unavailable | 401 |
 
 ### Geographical Coverage
 
-| Category              | Observations |
-| --------------------- | -----------: |
-| India                 |        3,967 |
-| International         |        7,212 |
-| Unknown or Unreported |        1,057 |
+| Category | Observations |
+|---|---:|
+| India | 3,967 |
+| International | 7,212 |
+| Unknown / Unreported | 1,057 |
 
-Other geographical representations include:
-
-- United States: 1,803 observations.
-- United Kingdom: 1,367 observations.
-- Norway: 1,179 observations.
+Additional country records include the United States, United Kingdom and Norway.
 
 ### Testing Methods
 
-| Method              | Observations |
-| ------------------- | -----------: |
-| Broth Microdilution |        5,286 |
-| Disk Diffusion      |        4,773 |
-| Agar Dilution       |          362 |
-| MIC                 |          212 |
-| Unreported          |        1,564 |
-
-The dataset preserves CLSI, EUCAST, and other reported interpretation-standard information instead of silently merging incompatible breakpoints.
+| Method | Observations |
+|---|---:|
+| Broth Microdilution | 5,286 |
+| Disk Diffusion | 4,773 |
+| Agar Dilution | 362 |
+| MIC | 212 |
+| Unreported | 1,564 |
 
 ---
 
-## 7. Application Modules
+## 🧪 07 — CORE APPLICATION MODULES
 
-### 7.1 Dashboard
+### 📊 Dashboard
 
-The central analytical interface provides:
+Central research overview featuring:
 
-- Summary statistics.
+- Statistical summaries.
 - Microorganism distributions.
 - Resistance overview.
 - Laboratory metrics.
 - Yearly trends.
 - Recent updates.
-- Navigation to research modules.
 
-### 7.2 Global Microorganism Explorer
+### 🦠 Global Microorganism Explorer
 
-A searchable research environment for discovering microbial organisms.
+A centralized microbial discovery environment.
 
-Capabilities include:
-
-- Organism name search.
-- Organism group filtering.
-- Domain filtering.
+- Organism search and filtering.
+- Taxonomic classification.
+- Organism groups and domains.
 - Data-source filtering.
-- Quality-state filtering.
-- Antibiotic associations.
-- Resistance-gene associations.
-- Strain lookup.
-- Genome accession lookup.
+- Antibiotic and resistance-gene associations.
+- Strain and genome accession lookup.
 - Paginated search.
-- CSV, Excel, and JSON exports.
+- CSV, Excel and JSON exports.
 
-### 7.3 Organism Intelligence Profiles
+### 🧬 Organism Intelligence Profiles
 
-Organism profiles provide structured information covering:
+Structured organism information:
 
-- Taxonomy.
+- Taxonomy and synonyms.
 - Scientific descriptions.
-- Synonyms.
 - Morphological characteristics.
 - Growth characteristics.
-- Strains.
-- Genomic accessions.
+- Strains and genomes.
 - Resistance associations.
-- External scientific identifiers.
-- Research references.
+- External identifiers.
+- Scientific references.
 
-### 7.4 Antibiotic Intelligence
+### 💊 Antibiotic Intelligence
 
-The antibiotic module organizes antimicrobial information through:
-
-- Antibiotic names.
-- Drug classifications.
+- Antibiotic search.
+- Drug-class filtering.
 - Resistance mechanisms.
 - Associated resistance genes.
 - Related AST observations.
 
-### 7.5 AST Comparison
+### 🧫 AST Comparison
 
-The AST module provides comparative laboratory analysis.
+Comparative laboratory susceptibility analysis across:
 
-Analysis dimensions include:
+- Organisms.
+- Antibiotics.
+- Laboratories.
+- Specimen types.
+- Testing methods.
+- Interpretation standards.
 
-- Microorganism.
-- Antibiotic.
-- Laboratory.
-- Specimen type.
-- Testing method.
-- Interpretation standard.
+### 🌍 AMR Analytics
 
-Analytical outputs include:
-
-- Susceptible proportions.
-- Intermediate proportions.
-- Resistant proportions.
-- Laboratory comparisons.
-- Statistical summaries.
-- Source context.
-
-### 7.6 AMR Analytics
-
-The analytics module supports exploration of resistance patterns across different dimensions.
-
-Capabilities include:
-
-- Monthly resistance trends.
-- Annual resistance trends.
-- Regional summaries.
+- Monthly and annual resistance trends.
+- Geographical summaries.
 - Organism-level patterns.
 - Antibiotic-level analysis.
 - Laboratory comparisons.
 
-### 7.7 Data Center
+### 🗄️ Data Center
 
-The Data Center manages scientific data acquisition and import operations.
-
-Features include:
-
-- Scientific source registry.
-- Connector status.
-- Source configuration.
-- Connection testing.
+- Scientific source configuration.
+- Connector testing.
 - Dataset previews.
 - File uploads.
-- Import jobs.
 - Import progress.
-- Cancellation and retry.
+- Import cancellation and retry.
 - Staged record review.
 - Synchronization history.
 - Audit logs.
 - Scheduled synchronization.
 
-### 7.8 Reports
+### 📑 Research Reports
 
-The reporting module supports scientific data exports and analytical summaries.
-
-Supported formats include:
-
-- CSV.
-- PDF.
-- JSON.
-- Excel.
-
-Export operations remain subject to source licensing and access permissions.
+- CSV exports.
+- PDF reports.
+- JSON data.
+- Excel exports.
 
 ---
 
-## 8. Data Processing and Quality Assurance
+## 🤖 08 — MACHINE LEARNING PIPELINE
 
-The scientific processing pipeline focuses on maintaining consistency, traceability, and transparency.
+<p align="center">
+  <img src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?w=1100&h=320&fit=crop" width="100%" alt="Machine learning and computational research">
+</p>
 
-### Data Processing Workflow
+The platform includes a retrospective machine-learning pipeline for experimental antimicrobial susceptibility classification.
 
-```mermaid
-flowchart TD
-    A["Raw Scientific Datasets"] --> B["File and Format Validation"]
-    B --> C["Schema Validation"]
-    C --> D["Taxonomy Normalization"]
-    D --> E["Unit and Standard Checks"]
-    E --> F["Duplicate Detection"]
-    F --> G["Missing Data Assessment"]
-    G --> H["Source Provenance"]
-    H --> I["Quality Classification"]
-    I --> J["Processed Dataset"]
-    J --> K["Research Database"]
-```
-
-### Quality Controls
-
-- Duplicate removal.
-- Missing-value detection.
-- Organism-name normalization.
-- Taxonomy standardization.
-- Unit compatibility checks.
-- CLSI/EUCAST incompatibility flagging.
-- Source provenance preservation.
-- Laboratory versus genomic evidence separation.
-- Cross-provider conflict detection.
-- Human-reviewed staging.
-- License-aware exports.
-- Data completeness reporting.
-
-### Data Completeness
-
-| Field                   | Completeness |
-| ----------------------- | -----------: |
-| MIC value and unit      |        26.7% |
-| Laboratory name         |       49.89% |
-| Specimen type           |       42.98% |
-| Interpretation standard |       68.16% |
-| Country                 |       91.36% |
-
-Incomplete fields are explicitly reported rather than assumed to be complete.
-
----
-
-## 9. Machine Learning and Predictive Analytics
-
-Microbial Intelligence includes a retrospective machine-learning pipeline for antimicrobial susceptibility prediction.
-
-### Objective
-
-Evaluate whether structured historical AST metadata can support experimental susceptibility classification.
-
-### ML Architecture
+### ML Workflow
 
 ```mermaid
 flowchart TD
-    A["Processed AST Dataset"] --> B["Data Validation"]
+    A["Processed AST Dataset"] --> B["Validation"]
     B --> C["Feature Engineering"]
     C --> D["Grouped Train/Test Split"]
 
@@ -483,235 +381,198 @@ flowchart TD
     G --> I
     H --> I
 
-    I --> J["Performance Comparison"]
+    I --> J["Model Comparison"]
     J --> K["Best Retained Model"]
-    K --> L["Model Artifacts and Reports"]
+    K --> L["Evaluation Reports"]
 ```
-
-### Features Used
-
-- Microorganism.
-- Antibiotic name.
-- Antibiotic class.
-- Specimen type.
-- Country.
-- Region.
-- AST testing method.
-- Interpretation standard.
-- Collection year.
 
 ### Models Evaluated
 
-1. XGBoost.
-2. Random Forest.
-3. Logistic Regression.
-4. Decision Tree.
+| Model | Accuracy | Weighted F1 | Macro F1 | ROC-AUC |
+|---|---:|---:|---:|---:|
+| XGBoost | **81.36%** | 80.72% | 58.68% | 91.30% |
+| Random Forest | 74.80% | 77.64% | **61.44%** | 89.91% |
+| Logistic Regression | 73.14% | 76.17% | 59.69% | 88.06% |
+| Decision Tree | 73.93% | 76.01% | 59.51% | 83.27% |
 
-### Model Performance
+**Retained model: XGBoost**
 
-| Model               | Accuracy | Weighted F1 | Macro F1 | ROC-AUC |
-| ------------------- | -------: | ----------: | -------: | ------: |
-| XGBoost             |   81.36% |      80.72% |   58.68% |  91.30% |
-| Random Forest       |   74.80% |      77.64% |   61.44% |  89.91% |
-| Logistic Regression |   73.14% |      76.17% |   59.69% |  88.06% |
-| Decision Tree       |   73.93% |      76.01% |   59.51% |  83.27% |
+### ML Safeguards
 
-**Retained model:** XGBoost.
+- Grouped train/test splitting.
+- Isolate and strain leakage prevention.
+- Exclusion of MIC values and breakpoints.
+- Exclusion of resistance genes and genomic predictions.
+- Explicit handling of missing data.
+- Class-imbalance reporting.
+- Retrospective evaluation.
 
-### ML Validation Safeguards
-
-- Uses valid laboratory S/I/R observations.
-- Excludes MIC values and breakpoints.
-- Excludes resistance genes and genomic predictions.
-- Excludes source-record identifiers.
-- Uses grouped train/test splitting.
-- Prevents isolate or strain overlap.
-- Checks group leakage.
-- Reports class imbalance.
-- Handles missing and categorical data explicitly.
-
-### ML Limitations
-
-The model is trained using retrospective and heterogeneous observations. Its evaluation does not establish external clinical validity.
-
-The limited intermediate class, missing laboratory metadata, geographical imbalance, and varying interpretation standards may influence performance.
-
-Predictions are experimental research outputs and must not independently guide clinical treatment decisions.
+**Important:** Model results are experimental and do not constitute clinical validation. Predictions must not independently guide treatment decisions.
 
 ---
 
-## 10. Database Architecture
+## 🗃️ 09 — DATABASE ARCHITECTURE
 
-The backend uses SQLite with structured migrations, indexes, foreign-key constraints, WAL mode, and connection-level row mapping.
+<p align="center">
+  <img src="https://img.shields.io/badge/DATABASE-SQLITE-003B57?style=for-the-badge&logo=sqlite&logoColor=white">
+  <img src="https://img.shields.io/badge/ENGINE-WAL%20MODE-0F766E?style=for-the-badge">
+</p>
 
-### Main Database Entities
+The backend uses SQLite with structured migrations, indexes, foreign-key constraints, WAL mode and connection-level row mapping.
 
-| Table                         | Description                              |
-| ----------------------------- | ---------------------------------------- |
-| microorganisms                | Canonical microorganism records          |
-| microorganism_synonyms        | Alternative organism names               |
-| microorganism_external_ids    | External taxonomy identifiers            |
-| microorganism_strains         | Strain and culture information           |
-| microorganism_characteristics | Morphological and growth characteristics |
-| microorganism_genomes         | Genome and accession information         |
-| antimicrobial_resistance      | Antibiotic and resistance-gene evidence  |
-| data_references               | Scientific source references             |
-| data_sources                  | Provider registry                        |
-| imported_records              | Staged scientific records                |
-| import_jobs                   | Import execution history                 |
-| users                         | Authentication and user roles            |
-| audit_logs                    | Administrative activity                  |
-| ast_records                   | Laboratory susceptibility observations   |
-| card_genes                    | Genomic resistance ontology              |
-| cdc_mic                       | MIC reference distributions              |
-| who_glass                     | Surveillance summaries                   |
+### Main Database Tables
 
-### Database Relationship Overview
-
-```mermaid
-erDiagram
-    MICROORGANISMS ||--o{ MICROORGANISM_SYNONYMS : has
-    MICROORGANISMS ||--o{ MICROORGANISM_STRAINS : contains
-    MICROORGANISMS ||--o{ MICROORGANISM_GENOMES : associated
-    MICROORGANISMS ||--o{ ANTIMICROBIAL_RESISTANCE : has
-    MICROORGANISMS ||--o{ AST_RECORDS : observed_in
-
-    DATA_SOURCES ||--o{ IMPORTED_RECORDS : provides
-    DATA_SOURCES ||--o{ DATA_REFERENCES : references
-    USERS ||--o{ AUDIT_LOGS : generates
-    USERS ||--o{ IMPORT_JOBS : initiates
-```
+| Table | Responsibility |
+|---|---|
+| microorganisms | Canonical organism records |
+| microorganism_synonyms | Alternative names |
+| microorganism_external_ids | External taxonomy identifiers |
+| microorganism_strains | Strain information |
+| microorganism_characteristics | Morphology and growth |
+| microorganism_genomes | Genome accessions |
+| antimicrobial_resistance | Resistance evidence |
+| ast_records | Laboratory AST observations |
+| card_genes | Resistance ontology records |
+| cdc_mic | MIC reference distributions |
+| who_glass | Surveillance summaries |
+| data_sources | Provider registry |
+| imported_records | Staged records |
+| import_jobs | Import history |
+| users | Authentication and roles |
+| audit_logs | Administrative history |
 
 ---
 
-## 11. Authentication and Access Control
+## 🛠️ 10 — TECHNOLOGY STACK
 
-The platform implements separate administrator and researcher roles.
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=react,vite,tailwind,python,fastapi,sqlite,sklearn,git&perline=8" alt="Technology icons">
+</p>
 
-### Administrator
-
-- Configure data sources.
-- Test external connections.
-- Upload scientific datasets.
-- Initiate and manage imports.
-- Review staged records.
-- Trigger synchronization.
-- Access administrative audit records.
-
-### Researcher
-
-- Explore microorganisms.
-- Search scientific information.
-- Compare AST observations.
-- Analyse AMR trends.
-- Access permitted datasets.
-- Generate research reports.
-
-Administrative data modifications are restricted through backend role enforcement.
+| Category | Technologies |
+|---|---|
+| Frontend | React 18, React Router |
+| Styling | Tailwind CSS 4 |
+| Build | Vite |
+| Visualization | Recharts |
+| API Client | Axios |
+| Animation | GSAP, Lenis |
+| Icons | Lucide React |
+| Backend | Python, FastAPI |
+| Validation | Pydantic |
+| Database | SQLite |
+| Data Engineering | Pandas, NumPy, OpenPyXL |
+| Machine Learning | Scikit-learn, XGBoost |
+| Model Storage | Joblib |
+| Reporting | jsPDF, jsPDF-AutoTable |
 
 ---
 
-## 12. Technology Stack
+## 🔐 11 — AUTHENTICATION & SECURITY
 
-| Layer                | Technology                            |
-| -------------------- | ------------------------------------- |
-| Frontend Framework   | React 18                              |
-| Build Tool           | Vite                                  |
-| Routing              | React Router                          |
-| Styling              | Tailwind CSS 4                        |
-| Charts               | Recharts                              |
-| API Communication    | Axios                                 |
-| Animation            | GSAP, Lenis                           |
-| Icons                | Lucide React                          |
-| Backend              | Python, FastAPI                       |
-| Validation           | Pydantic                              |
-| Database             | SQLite                                |
-| Data Processing      | Pandas, NumPy                         |
-| Spreadsheet Handling | OpenPyXL                              |
-| Machine Learning     | Scikit-learn, XGBoost                 |
-| Model Persistence    | Joblib                                |
-| PDF Reporting        | jsPDF, jsPDF-AutoTable                |
-| Authentication       | Server-side password hashing and RBAC |
+### Administrator Access
 
----
+- Source configuration.
+- Dataset imports.
+- Record review.
+- Synchronization management.
+- Administrative audit access.
 
-## 13. Real-World Applications and Research Areas
+### Researcher Access
 
-Microbial Intelligence provides an analytical foundation for several scientific and institutional research areas.
+- Microorganism exploration.
+- Scientific information search.
+- AST comparisons.
+- AMR analytics.
+- Permitted dataset exports.
+- Research reporting.
 
-| Research Area                  | Application                                          |
-| ------------------------------ | ---------------------------------------------------- |
-| Clinical Microbiology Research | Investigating organism-level susceptibility patterns |
-| AMR Research                   | Studying antimicrobial resistance distributions      |
-| Pharmaceutical Research        | Exploring antibiotic and resistance relationships    |
-| Epidemiology                   | Analysing geographical and temporal trends           |
-| Bioinformatics                 | Exploring genomic resistance information             |
-| Public Health Research         | Supporting population-level AMR investigations       |
-| Academic Research              | Organizing microbiological datasets                  |
-| Laboratory Informatics         | Comparing laboratory AST observations                |
-| Machine Learning Research      | Evaluating retrospective susceptibility models       |
-| Microbial Taxonomy             | Exploring microbial classifications and identifiers  |
-
-These represent potential research applications, not claims of validated clinical deployment.
-
----
-
-## 14. Security and Data Governance
-
-Security and scientific provenance are important aspects of the platform.
-
-### Implemented Security Foundations
+### Security Foundations
 
 - Password hashing and salted storage.
-- Role-based access restrictions.
-- Administrator-only mutation operations.
+- Role-based access control.
+- Administrator-only mutations.
 - Audit logging.
-- Database foreign-key enforcement.
+- Database constraints.
 - File-format validation.
 - ZIP-slip protection.
-- License-aware export restrictions.
-- Source provenance tracking.
-
-### Production Hardening Priorities
-
-- HTTPS enforcement.
-- Strong environment-managed secrets.
-- Authentication rate limiting.
-- Account-lockout controls.
-- Dependency vulnerability scanning.
-- Automated secret scanning.
-- Production CORS restrictions.
-- Database backups.
-- Secure file-upload scanning.
-
-Third-party scientific data must retain applicable attribution, licensing, and redistribution restrictions.
+- License-aware exports.
 
 ---
 
-## 15. Testing and Quality Assurance
+## 🌍 12 — REAL-WORLD APPLICATIONS
 
-The automated backend test suite covers:
+<p align="center">
+  <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=1100&h=330&fit=crop" width="100%" alt="Medical and scientific research">
+</p>
 
-- Idempotent database migrations.
+| Research Domain | Application |
+|---|---|
+| Clinical Microbiology Research | Investigating susceptibility patterns |
+| AMR Research | Studying antimicrobial resistance |
+| Pharmaceutical Research | Exploring antibiotic relationships |
+| Epidemiology | Regional and temporal analysis |
+| Bioinformatics | Genomic resistance exploration |
+| Public Health | Population-level AMR investigation |
+| Academic Research | Scientific dataset organization |
+| Laboratory Informatics | Laboratory AST comparisons |
+| AI/ML Research | Retrospective prediction experiments |
+| Microbial Taxonomy | Organism classification and exploration |
+
+These are potential research applications, not claims of validated clinical deployment.
+
+---
+
+## 🧹 13 — DATA QUALITY & SCIENTIFIC INTEGRITY
+
+The platform incorporates:
+
+- Duplicate detection.
+- Missing-value analysis.
+- Taxonomy normalization.
+- Unit compatibility checks.
+- CLSI/EUCAST separation.
+- Source provenance.
+- Cross-provider conflict detection.
+- Human-reviewed import staging.
+- License-aware exports.
+- Data completeness reporting.
+
+### Current Data Completeness
+
+| Field | Completeness |
+|---|---:|
+| MIC value and unit | 26.7% |
+| Laboratory name | 49.89% |
+| Specimen type | 42.98% |
+| Interpretation standard | 68.16% |
+| Country | 91.36% |
+
+---
+
+## 🧪 14 — TESTING & QUALITY ASSURANCE
+
+The backend test suite covers:
+
+- Database migration safety.
 - Legacy table preservation.
-- Organism-name normalization.
+- Organism normalization.
 - Taxonomy classification.
 - Record validation.
 - Duplicate detection.
 - Strain isolation.
-- Cross-source conflict detection.
-- CSV, TSV, JSON, Excel, Parquet, and ZIP parsing.
+- Cross-source conflicts.
+- CSV, TSV, JSON, Excel, Parquet and ZIP parsing.
 - ZIP-slip protection.
-- Authentication.
-- Role-based permissions.
+- Authentication and permissions.
 - License-aware exports.
-- Import and staged-record workflows.
+- Import workflows.
 
-Tests use temporary SQLite databases to avoid modifying production research data.
+Tests use temporary SQLite databases to protect production research data.
 
 ---
 
-## 16. Repository Structure
+## 📁 15 — PROJECT STRUCTURE
 
 ```text
 MICROBIAL-INTELLIGENCE/
@@ -753,91 +614,19 @@ MICROBIAL-INTELLIGENCE/
 
 ---
 
-## 17. Future Development Roadmap
-
-The future direction of Microbial Intelligence focuses on expanding scientific coverage, improving analytical reliability, and strengthening deployment capabilities.
-
-### A. Scientific Data Expansion
-
-- [ ] Expand microbial organism coverage.
-- [ ] Improve scientific source integrations.
-- [ ] Expand laboratory AST datasets.
-- [ ] Improve geographical and temporal coverage.
-- [ ] Introduce versioned scientific datasets.
-- [ ] Improve metadata completeness.
-- [ ] Expand source-level provenance reporting.
-
-### B. Advanced AMR Intelligence
-
-- [ ] Advanced resistance mechanism exploration.
-- [ ] Improved antibiotic-organism relationship analysis.
-- [ ] Advanced MIC distribution analytics.
-- [ ] Confidence intervals for analytical results.
-- [ ] Statistical sample-size warnings.
-- [ ] Enhanced geographical comparisons.
-- [ ] Temporal resistance forecasting research.
-
-### C. Machine Learning Advancement
-
-- [ ] Organism-specific models.
-- [ ] Antibiotic-specific models.
-- [ ] Spatial and temporal holdout validation.
-- [ ] External laboratory validation.
-- [ ] Prediction uncertainty estimation.
-- [ ] Model calibration.
-- [ ] Model cards and reproducibility reports.
-- [ ] Model drift monitoring.
-
-### D. Platform Modernization
-
-- [ ] PostgreSQL migration for larger deployments.
-- [ ] Docker-based deployment.
-- [ ] Automated CI/CD.
-- [ ] Advanced monitoring and logging.
-- [ ] API performance optimization.
-- [ ] Improved backup and recovery.
-- [ ] Scalable synchronization architecture.
-- [ ] Institutional deployment support.
-
-### E. Research Ecosystem
-
-- [ ] Researcher collaboration workspace.
-- [ ] Advanced scientific report generation.
-- [ ] Citation management.
-- [ ] Research dataset comparison.
-- [ ] Laboratory system integration.
-- [ ] Reproducible research workflows.
-- [ ] Permission-aware research APIs.
-
----
-
-## 18. Known Limitations
-
-Current platform limitations include:
-
-1. Heterogeneous data across different providers and laboratories.
-2. Incomplete MIC, laboratory, and specimen metadata.
-3. Uneven geographical and organism representation.
-4. Limited intermediate susceptibility observations.
-5. Differences between CLSI and EUCAST standards.
-6. Restricted access to certain scientific repositories.
-7. Third-party licensing and redistribution requirements.
-8. Retrospective rather than prospective ML evaluation.
-9. SQLite concurrency limitations for large institutional deployments.
-
-These limitations are documented to maintain transparency and prevent overinterpretation of research findings.
-
----
-
-## 19. Installation and Execution
+## 🚀 16 — INSTALLATION & EXECUTION
 
 ### Prerequisites
+
+<p>
+  <img src="https://skillicons.dev/icons?i=python,nodejs,npm,git" alt="Prerequisites">
+</p>
 
 - Python.
 - Node.js and npm.
 - Git.
 
-### Backend
+### Backend Setup
 
 ```bash
 cd backend
@@ -855,13 +644,13 @@ Backend API:
 
 `http://localhost:8000`
 
-API documentation:
+API Documentation:
 
 `http://localhost:8000/docs`
 
-### Frontend
+### Frontend Setup
 
-Open another terminal:
+Open a separate terminal:
 
 ```bash
 npm install
@@ -873,54 +662,117 @@ Frontend:
 
 `http://localhost:5173`
 
-Refer to the existing environment configuration and project scripts for deployment-specific settings.
+Use the repository's existing environment configuration for database paths, secrets and deployment settings.
 
 ---
 
-## 20. Research References and Acknowledgements
+## 🔭 17 — FUTURE DEVELOPMENT ROADMAP
 
-The project references scientific resources and infrastructure maintained by:
+### 01. Scientific Data Expansion
 
-- BV-BRC — Bacterial and Viral Bioinformatics Resource Center.
-- WHO — Global Antimicrobial Resistance and Use Surveillance System (GLASS).
-- CDC — Centers for Disease Control and Prevention.
-- CARD — Comprehensive Antibiotic Resistance Database.
-- NCBI — National Center for Biotechnology Information.
-- AMRnet — Antimicrobial resistance research resources.
-- ICMR NHRDR — Indian Council of Medical Research National Health Research Database.
+- [ ] Expand microbial organism coverage.
+- [ ] Integrate additional scientific repositories.
+- [ ] Expand laboratory AST datasets.
+- [ ] Improve geographical coverage.
+- [ ] Introduce dataset versioning.
+- [ ] Improve metadata completeness.
 
-We acknowledge the researchers, institutions, and scientific communities responsible for maintaining these valuable resources.
+### 02. Advanced AMR Intelligence
+
+- [ ] Advanced resistance mechanism exploration.
+- [ ] Improved antibiotic-organism relationship analysis.
+- [ ] MIC distribution analytics.
+- [ ] Confidence intervals.
+- [ ] Statistical sample-size warnings.
+- [ ] Temporal resistance forecasting research.
+
+### 03. Advanced Machine Learning
+
+- [ ] Organism-specific models.
+- [ ] Antibiotic-specific models.
+- [ ] Spatial and temporal validation.
+- [ ] External laboratory validation.
+- [ ] Prediction uncertainty estimation.
+- [ ] Model calibration.
+- [ ] Model drift monitoring.
+
+### 04. Platform Modernization
+
+- [ ] PostgreSQL migration.
+- [ ] Docker deployment.
+- [ ] CI/CD automation.
+- [ ] Advanced monitoring.
+- [ ] API performance optimization.
+- [ ] Backup and recovery.
+- [ ] Institutional deployment.
+
+### 05. Research Ecosystem
+
+- [ ] Researcher collaboration workspace.
+- [ ] Advanced scientific reporting.
+- [ ] Citation management.
+- [ ] Dataset comparison.
+- [ ] Laboratory system integration.
+- [ ] Reproducible research workflows.
 
 ---
 
-## 21. Scientific Disclaimer
+## ⚠️ 18 — LIMITATIONS
 
-Microbial Intelligence is designed for educational, analytical, and scientific research purposes.
+- Heterogeneous scientific datasets.
+- Incomplete laboratory and specimen metadata.
+- Uneven geographical representation.
+- Intermediate-class imbalance.
+- Differences between susceptibility interpretation standards.
+- Restricted access to certain scientific repositories.
+- Third-party licensing requirements.
+- Retrospective ML validation.
+- SQLite concurrency limitations at larger deployment scales.
 
-It is not a clinical diagnostic system and does not replace laboratory testing, clinical microbiology expertise, antimicrobial stewardship, or professional medical judgment.
-
-Machine-learning predictions are experimental outputs based on retrospective data and must not independently guide patient treatment decisions.
-
-All third-party datasets remain subject to their respective terms, licenses, and attribution requirements.
+The platform is a research-oriented system and is not a validated clinical diagnostic product.
 
 ---
 
-## 22. Project Summary
+## 📚 19 — SCIENTIFIC REFERENCES
 
-Microbial Intelligence combines:
+| Resource | Organization |
+|---|---|
+| BV-BRC | Bacterial and Viral Bioinformatics Resource Center |
+| WHO GLASS | World Health Organization |
+| CDC | Centers for Disease Control and Prevention |
+| CARD | Comprehensive Antibiotic Resistance Database |
+| NCBI | National Center for Biotechnology Information |
+| AMRnet | Antimicrobial resistance research resources |
+| ICMR NHRDR | Indian Council of Medical Research |
 
-- Microbial data exploration.
-- Antimicrobial susceptibility analysis.
-- Global AMR research.
-- Genomic resistance information.
-- Scientific data engineering.
-- Data-quality assessment.
-- Machine-learning experimentation.
-- Research reporting.
-- Secure researcher and administrator workflows.
+We acknowledge the scientific researchers, institutions and open-data communities whose work supports microbiological research.
 
-The platform establishes a foundation for bringing fragmented microbiological information into a unified, structured, and research-oriented environment.
+---
 
-\<p align="center">   \<strong>MICROBIAL INTELLIGENCE\</strong>   \<br>   \<em>From Microbial Data to Scientific Intelligence.\</em> \</p>
+## 📜 20 — DISCLAIMER
 
-\<p align="center">   Built for Research. Driven by Data. Focused on Scientific Understanding. \</p>
+Microbial Intelligence is intended for educational, analytical and scientific research purposes.
+
+It does not replace laboratory testing, clinical microbiology expertise, antimicrobial stewardship or professional medical judgment.
+
+Machine-learning predictions are experimental outputs based on retrospective datasets and must not independently guide patient treatment decisions.
+
+Third-party datasets remain subject to their respective licensing, access and attribution requirements.
+
+---
+
+<p align="center">
+  <img src="https://img.shields.io/badge/SCIENTIFIC%20RESEARCH-MICROBIAL%20INTELLIGENCE-0F766E?style=for-the-badge">
+</p>
+
+<h2 align="center">🧬 MICROBIAl INTELLIGENCE</h2>
+
+<p align="center">
+  <strong>From Microbial Data to Scientific Intelligence.</strong>
+  <br>
+  <em>Connecting Microbiology • Bioinformatics • Artificial Intelligence</em>
+</p>
+
+<p align="center">
+  Built for Research. Driven by Data. Focused on Scientific Understanding.
+</p>
