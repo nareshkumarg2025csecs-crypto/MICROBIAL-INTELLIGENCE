@@ -250,10 +250,12 @@ export default function RealDatasets() {
       <div className="flex items-start gap-2.5 rounded-lg border border-teal-200 bg-teal-50/80 px-4 py-3 text-xs text-teal-950">
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
         <p className="leading-relaxed">
-          <strong>Strict Data Separation Enforced:</strong> Laboratory AST phenotypes (Category A),
-          CARD genomic references (Category B), CDC aggregate MIC distributions (Category C), WHO
-          GLASS country rates, and ML model predictions are never mixed. Synthetic demo data from
-          v1.0 pages is never combined with these real records.
+          <strong>Strict Data Separation Enforced:</strong> All datasets shown here are{' '}
+          <strong>real public laboratory &amp; scientific records</strong> collected across
+          countries and platforms — laboratory AST phenotypes (BV-BRC), CARD genomic references,
+          CDC aggregate MIC distributions, and WHO GLASS country rates. Only the{' '}
+          <strong>ML Comparison / Prediction Model</strong> outputs are model-generated (synthetic
+          estimates, NOT actual lab results) and are never mixed into real records.
         </p>
       </div>
 

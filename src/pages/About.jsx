@@ -125,9 +125,13 @@ export default function About() {
             before sharing findings.
           </p>
           <div className="mt-4 rounded-lg border border-teal-200 bg-teal-50/70 p-4 text-xs leading-relaxed text-teal-950">
-            <strong>Scientific Integrity:</strong> This frontend clearly labels all synthetic
-            placeholder figures and avoids presenting unverified trends, clinical prescribing
-            recommendations, or predictive claims.
+            <strong>Scientific Integrity:</strong> All microorganism records, genome metadata, and
+            AST observations in the live modules are <strong>real public laboratory &amp; scientific
+            datasets</strong> retrieved across international platforms and countries (BV-BRC, NCBI,
+            EMBL-EBI, CARD v4.0.2, WHO GLASS, CDC, UniProt, GBIF, Europe PMC). Only the{' '}
+            <strong>ML comparison/prediction model outputs</strong> (and legacy dashboard preview
+            widgets) are synthetic/model-generated and are kept strictly separated from real lab
+            results.
           </div>
         </section>
       </div>

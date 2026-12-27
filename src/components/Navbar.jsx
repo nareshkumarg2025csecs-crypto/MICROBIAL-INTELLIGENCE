@@ -149,15 +149,14 @@ export default function Navbar({ onMenuOpen }) {
           />
         </div>
 
-        {USE_MOCK_DATA && (
-          <span
-            className="hidden items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-800 xl:inline-flex"
-            title="Synthetic demonstration data is active"
-          >
-            <FlaskConical className="h-3.5 w-3.5 text-teal-600" />
-            Demo Data
-          </span>
-        )}
+        <Link
+          to="/data-center"
+          className="hidden items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-800 transition-colors hover:bg-teal-100 xl:inline-flex"
+          title="Real public laboratory AST & scientific records across countries and platforms (ML model predictions labeled separately)"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
+          Live Lab Data
+        </Link>
 
         {/* Notifications */}
         <div className="relative" ref={notifRef}>
