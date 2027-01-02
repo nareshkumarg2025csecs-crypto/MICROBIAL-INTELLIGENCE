@@ -105,29 +105,29 @@ export default function Navbar({ onMenuOpen }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#E5E5E0] bg-[#F8F8F6]/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-black/15 bg-[#C8C8C8]/92 px-4 backdrop-blur-md sm:px-6 lg:px-8">
       {/* Left: Menu + Logo/Title */}
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
           onClick={onMenuOpen}
-          className="rounded-lg border border-slate-200 p-2 text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#0F2942] lg:hidden"
+          className="rounded-lg border border-black/20 bg-white p-2 text-[#1A1A1A] transition-colors hover:border-black hover:bg-black hover:text-white lg:hidden"
           aria-label="Open navigation menu"
         >
           <Menu className="h-5 w-5" />
         </button>
 
         <Link to="/" className="flex items-center gap-2 lg:hidden" aria-label="Go to home">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F2942] text-teal-300">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#000000] text-white">
             <Dna className="h-4 w-4" />
           </div>
         </Link>
 
         <div className="min-w-0">
-          <p className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:block">
+          <p className="font-mono-data hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-[#404040] sm:block">
             Microbial Intelligence
           </p>
-          <h1 className="truncate text-base font-bold text-[#0F2942] sm:text-lg">{pageTitle}</h1>
+          <h1 className="truncate text-base font-extrabold uppercase tracking-tight text-[#000000] sm:text-lg">{pageTitle}</h1>
         </div>
       </div>
 
@@ -151,10 +151,10 @@ export default function Navbar({ onMenuOpen }) {
 
         <Link
           to="/data-center"
-          className="hidden items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-[11px] font-semibold text-teal-800 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-teal-100 xl:inline-flex"
+          className="font-mono-data hidden items-center gap-1.5 rounded-full bg-[#000000] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white transition-transform hover:scale-105 xl:inline-flex"
           title="Real public laboratory AST & scientific records across countries and platforms (ML model predictions labeled separately)"
         >
-          <span className="pitch-live-dot h-2 w-2 rounded-full bg-teal-500" />
+          <span className="pitch-live-dot h-2 w-2 rounded-full bg-emerald-400" />
           Live Lab Data
         </Link>
 
