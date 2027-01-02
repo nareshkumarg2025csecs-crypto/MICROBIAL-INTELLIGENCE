@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import {
   ResponsiveContainer,
   BarChart,
@@ -10,78 +10,63 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
-import { ArrowUpRight, Info } from 'lucide-react';
-import { getAstComparison } from '../services/api';
+import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import {
-  DEMO_ORGANISMS,
-  DEMO_ANTIBIOTICS,
-  DEMO_LABORATORIES,
-  SPECIMEN_OPTIONS,
-} from '../data/demoData';
+  fetchRealDatasetSummary,
+  fetchLiveAstComparison,
+  REAL_API_BASE_URL,
+} from '../services/realDataApi';
 import PageHeader from '../components/PageHeader';
-import DemoDataBanner from '../components/DemoDataBanner';
+import LiveDataBar from '../components/LiveDataBar';
 import ChartCard from '../components/ChartCard';
 import DataTable from '../components/DataTable';
 import SusceptibilityBar from '../components/SusceptibilityBar';
 
 export default function ASTComparison() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialOrg =
-    DEMO_ORGANISMS.find((o) => o.id === searchParams.get('organism'))?.id || DEMO_ORGANISMS[0].id;
-  const initialOrgObj = DEMO_ORGANISMS.find((o) => o.id === initialOrg);
-  const initialDrugParam = searchParams.get('antibiotic');
-  const initialDrug =
-    initialOrgObj.associatedAntibiotics.includes(initialDrugParam)
-      ? initialDrugParam
-      : initialOrgObj.associatedAntibiotics[0];
-
-  const [organismId, setOrganismId] = useState(initialOrg);
-  const [antibioticCode, setAntibioticCode] = useState(initialDrug);
-  const [specimen, setSpecimen] = useState('all');
-  const [selectedLabs, setSelectedLabs] = useState(DEMO_LABORATORIES.map((l) => l.id));
-  const [result, setResult] = useState(null);
+  const [searchParams] = useSearchParams();
+  const [opts, setOpts] = useState(null);
+  const [organism, setOrganism] = useState(searchParams.get('organism') || 'Escherichia coli');
+  const [selectedAbs, setSelectedAbs] = useState(
+    searchParams.get('antibiotic')
+      ? [searchParams.get('antibiotic')]
+      : ['Ciprofloxacin', 'Meropenem', 'Gentamicin']
+  );
+  const [country, setCountry] = useState('all');
+  const [standard, setStandard] = useState('all');
+  const [method, setMethod] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const activeOrganism = DEMO_ORGANISMS.find((o) => o.id === organismId) || DEMO_ORGANISMS[0];
-
-  const handleOrganismChange = (nextId) => {
-    const nextOrg = DEMO_ORGANISMS.find((o) => o.id === nextId) || DEMO_ORGANISMS[0];
-    const nextDrug = nextOrg.associatedAntibiotics.includes(antibioticCode)
-      ? antibioticCode
-      : nextOrg.associatedAntibiotics[0];
-    setOrganismId(nextId);
-    setAntibioticCode(nextDrug);
-    setSearchParams({ organism: nextId, antibiotic: nextDrug });
-  };
-
-  const handleDrugChange = (code) => {
-    setAntibioticCode(code);
-    setSearchParams({ organism: organismId, antibiotic: code });
-  };
-
-  const toggleLab = (labId) => {
-    setSelectedLabs((prev) =>
-      prev.includes(labId)
-        ? prev.length > 1
-          ? prev.filter((id) => id !== labId)
-          : prev
-        : [...prev, labId]
-    );
-  };
+  useEffect(() => {
+    fetchRealDatasetSummary()
+      .then((res) => setOpts(res.filter_options))
+      .catch((err) => setError(`Live API unavailable at ${REAL_API_BASE_URL} (${err.message})`));
+  }, []);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    getAstComparison({ organismId, antibioticCode, labIds: selectedLabs, specimen })
+    fetchLiveAstComparison({
+      organism,
+      antibiotics: selectedAbs.join(','),
+      country,
+      standard,
+      method,
+      date_from: dateFrom,
+      date_to: dateTo,
+    })
       .then((res) => {
         if (active) {
-          setResult(res);
+          setData(res);
           setError(null);
         }
       })
       .catch((err) => {
-        if (active) setError(err.message || 'Unable to load AST comparison preview.');
+        if (active) setError(err.message);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -89,175 +74,188 @@ export default function ASTComparison() {
     return () => {
       active = false;
     };
-  }, [organismId, antibioticCode, selectedLabs, specimen]);
+  }, [organism, selectedAbs, country, standard, method, dateFrom, dateTo, reloadKey]);
+
+  const toggleAb = (name) => {
+    setSelectedAbs((prev) =>
+      prev.includes(name) ? prev.filter((x) => x !== name) : [...prev, name]
+    );
+  };
+
+  const quickAbs = (opts?.antibiotics || [
+    'Ciprofloxacin',
+    'Meropenem',
+    'Gentamicin',
+    'Ampicillin',
+    'Ceftazidime',
+    'Trimethoprim-Sulfamethoxazole',
+    'Vancomycin',
+    'Erythromycin',
+  ]).slice(0, 14);
+
+  const chartData = (data?.rows || []).slice(0, 12).map((r) => ({
+    label: `${r.antibiotic_name.slice(0, 10)} (${r.standard === 'Not reported' ? 'NR' : r.standard.slice(0, 4)})`,
+    full: `${r.antibiotic_name} · ${r.standard} · ${r.method} (n=${r.valid_sir_count})`,
+    Susceptible: r.s_pct ?? 0,
+    Intermediate: r.i_pct ?? 0,
+    Resistant: r.r_pct ?? 0,
+  }));
 
   const columns = [
     {
-      key: 'labName',
-      label: 'Laboratory',
+      key: 'antibiotic_name',
+      label: 'Antibiotic',
       sortable: true,
-      render: (row) => (
+      render: (r) => (
         <div>
-          <p className="font-semibold text-[#0F2942]">{row.labName}</p>
-          <p className="text-xs text-slate-500">
-            {row.labCode} · Region: {row.region}
-          </p>
+          <p className="font-semibold text-[#0F2942]">{r.antibiotic_name}</p>
+          <p className="text-[11px] text-slate-500">{r.antibiotic_class}</p>
         </div>
       ),
     },
-    { key: 'method', label: 'Method' },
+    { key: 'standard', label: 'Standard', sortable: true },
+    { key: 'method', label: 'Method', sortable: true },
     {
-      key: 'standard',
-      label: 'Standard',
-      render: (row) => <span className="font-mono-data text-xs">{row.standard}</span>,
-    },
-    {
-      key: 'sampleCount',
-      label: 'Sample Count (n)',
+      key: 'valid_sir_count',
+      label: 'Valid n',
       sortable: true,
       align: 'right',
-      render: (row) => (
-        <span className="font-mono-data text-xs font-semibold text-slate-800">
-          {row.sampleCount.toLocaleString()}
-        </span>
-      ),
+      render: (r) => <span className="font-mono-data text-xs font-semibold">{r.valid_sir_count}</span>,
     },
     {
-      key: 's',
+      key: 'na',
+      label: 'Missing/N/A',
+      align: 'right',
+      render: (r) => <span className="font-mono-data text-xs text-slate-400">{r.na}</span>,
+    },
+    {
+      key: 's_pct',
       label: 'S / I / R Distribution',
       sortable: true,
-      render: (row) => (
-        <div className="w-52">
-          <SusceptibilityBar s={row.s} i={row.i} r={row.r} showLabels />
-        </div>
-      ),
+      render: (r) =>
+        r.valid_sir_count > 0 ? (
+          <div className="w-48">
+            <SusceptibilityBar s={r.s_pct} i={r.i_pct} r={r.r_pct} showLabels />
+          </div>
+        ) : (
+          <span className="text-xs text-slate-400">No valid S/I/R</span>
+        ),
     },
+    {
+      key: 'mic_count',
+      label: 'MIC Rows',
+      align: 'right',
+      render: (r) => <span className="font-mono-data text-xs">{r.mic_count}</span>,
+    },
+  ];
+
+  const micCols = [
+    { key: 'record_id', label: 'ID', render: (r) => <span className="font-mono-data text-[11px] text-teal-700">{r.record_id}</span> },
+    { key: 'antibiotic_name', label: 'Antibiotic', sortable: true },
+    { key: 'susceptibility_result', label: 'Result' },
+    { key: 'MIC_value', label: 'MIC', render: (r) => <span className="font-mono-data font-semibold">{r.measurement_sign || ''}{r.MIC_value} {r.MIC_unit}</span> },
+    { key: 'AST_testing_method', label: 'Method', render: (r) => r.AST_testing_method || '—' },
+    { key: 'interpretation_standard', label: 'Standard', render: (r) => r.interpretation_standard || '—' },
+    { key: 'country', label: 'Country', render: (r) => r.country || '—' },
+    { key: 'collection_date', label: 'Date', render: (r) => <span className="font-mono-data">{r.collection_date || '—'}</span> },
   ];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Laboratory Comparison Interface"
+        eyebrow="Actual Observation Comparison"
         title="AST Comparison"
-        description="Select a microorganism, antibiotic, specimen filter, and contributing laboratories to display S/I/R distributions, sample counts, and comparison charts."
-        actions={
-          <Link
-            to={`/microorganisms/${activeOrganism.id}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-[#0F2942] hover:bg-slate-50"
-          >
-            Organism Profile
-            <ArrowUpRight className="h-4 w-4 text-teal-700" />
-          </Link>
-        }
+        description="Compare genuine laboratory S/I/R percentages calculated strictly from valid, compatible observations. Filter by interpretation standard and method before combining results."
       />
 
-      {/* Member 3 Integration Boundary Notice */}
-      <div className="flex items-start gap-2.5 rounded-lg border border-[#0F2942]/15 bg-[#F2F6FA] px-4 py-3 text-xs text-[#0F2942]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#0F2942]" />
-        <p className="leading-relaxed">
-          <strong>Integration Ready (Member 3):</strong> This interface renders UI selectors,
-          charts, and tables using placeholder preview values. Final statistical AST comparison
-          calculations and significance metrics will be supplied by Member 3 via{' '}
-          <code className="font-mono-data">GET /api/v1/analytics/ast-comparison</code>.
-        </p>
-      </div>
+      <LiveDataBar
+        lastUpdated={data?.last_updated}
+        recordCount={data?.rows?.reduce((acc, r) => acc + r.total, 0)}
+        sourceLabel="BV-BRC (Laboratory Method)"
+        categoryLabel="Actual laboratory AST phenotype"
+        onRefreshed={() => setReloadKey((k) => k + 1)}
+      />
 
-      <DemoDataBanner compact />
-
-      {/* Selection Controls */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,41,66,0.03)]">
-        <div className="grid gap-4 md:grid-cols-3">
-          <div>
-            <label
-              htmlFor="ast-org"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
-            >
-              Microorganism
-            </label>
+      {/* Filters */}
+      <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_2px_10px_rgba(15,41,66,0.03)]">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="lg:col-span-2">
+            <label className="mb-1 block text-[11px] font-semibold uppercase text-slate-500">Microorganism</label>
             <select
-              id="ast-org"
-              value={organismId}
-              onChange={(e) => handleOrganismChange(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              value={organism}
+              onChange={(e) => setOrganism(e.target.value)}
+              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
             >
-              {DEMO_ORGANISMS.map((org) => (
-                <option key={org.id} value={org.id}>
-                  {org.scientificName} ({org.code})
-                </option>
-              ))}
+              {opts?.microorganisms_with_ast?.length ? (
+                <>
+                  <optgroup label={`With Lab AST Phenotypes (${opts.microorganisms_with_ast.length})`}>
+                    {opts.microorganisms_with_ast.map((o) => (
+                      <option key={o} value={o}>{o}</option>
+                    ))}
+                  </optgroup>
+                  {opts.microorganisms_global_only?.length > 0 && (
+                    <optgroup label={`Global Taxonomy / Genomes (${opts.microorganisms_global_only.length})`}>
+                      {opts.microorganisms_global_only.map((o) => (
+                        <option key={o} value={o}>{o}</option>
+                      ))}
+                    </optgroup>
+                  )}
+                </>
+              ) : (
+                (opts?.microorganisms || ['Escherichia coli', 'Klebsiella pneumoniae', 'Staphylococcus aureus']).map((o) => (
+                  <option key={o} value={o}>{o}</option>
+                ))
+              )}
             </select>
           </div>
-
           <div>
-            <label
-              htmlFor="ast-drug"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
-            >
-              Antibiotic
-            </label>
-            <select
-              id="ast-drug"
-              value={antibioticCode}
-              onChange={(e) => handleDrugChange(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-            >
-              {activeOrganism.associatedAntibiotics.map((code) => {
-                const drug = DEMO_ANTIBIOTICS.find((d) => d.code === code);
-                return (
-                  <option key={code} value={code}>
-                    {drug ? `${drug.name} (${code})` : code}
-                  </option>
-                );
-              })}
+            <label className="mb-1 block text-[11px] font-semibold uppercase text-slate-500">Country</label>
+            <select value={country} onChange={(e) => setCountry(e.target.value)} className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+              <option value="all">All Countries</option>
+              {(opts?.countries || []).map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
-
           <div>
-            <label
-              htmlFor="ast-specimen"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
-            >
-              Specimen Filter
-            </label>
-            <select
-              id="ast-specimen"
-              value={specimen}
-              onChange={(e) => setSpecimen(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-            >
-              <option value="all">All Specimens</option>
-              {SPECIMEN_OPTIONS.map((sp) => (
-                <option key={sp} value={sp}>
-                  {sp}
-                </option>
-              ))}
+            <label className="mb-1 block text-[11px] font-semibold uppercase text-slate-500">Standard</label>
+            <select value={standard} onChange={(e) => setStandard(e.target.value)} className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+              <option value="all">All Standards</option>
+              {(opts?.standards || ['CLSI', 'EUCAST']).map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold uppercase text-slate-500">Year From</label>
+            <input type="number" placeholder="e.g. 2015" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold uppercase text-slate-500">Year To</label>
+            <input type="number" placeholder="e.g. 2025" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
           </div>
         </div>
 
-        <div className="mt-4 border-t border-slate-100 pt-4">
-          <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Select Laboratories ({selectedLabs.length} active)
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {DEMO_LABORATORIES.map((lab) => {
-              const active = selectedLabs.includes(lab.id);
+        <div className="border-t border-slate-100 pt-3">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase text-slate-500">
+              Select Antibiotics ({selectedAbs.length === 0 ? 'All' : selectedAbs.length})
+            </span>
+            {selectedAbs.length > 0 && (
+              <button type="button" onClick={() => setSelectedAbs([])} className="text-xs font-semibold text-teal-700 hover:underline">
+                Show All Tested
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {quickAbs.map((ab) => {
+              const active = selectedAbs.includes(ab);
               return (
                 <button
-                  key={lab.id}
+                  key={ab}
                   type="button"
-                  onClick={() => toggleLab(lab.id)}
-                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    active
-                      ? 'border-teal-500 bg-teal-50 text-teal-900'
-                      : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
+                  onClick={() => toggleAb(ab)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                    active ? 'border-teal-500 bg-teal-50 text-teal-900' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                   }`}
                 >
-                  <span
-                    className={`h-2 w-2 rounded-full ${active ? 'bg-teal-600' : 'bg-slate-300'}`}
-                  />
-                  <span>{lab.code}</span>
-                  <span className="font-medium">{lab.name.replace(' (Demo)', '')}</span>
+                  {ab}
                 </button>
               );
             })}
@@ -265,59 +263,93 @@ export default function ASTComparison() {
         </div>
       </div>
 
-      {/* Chart */}
-      <ChartCard
-        title={
-          result
-            ? `S / I / R Distribution: ${result.organism.commonName} vs. ${result.antibioticName}`
-            : 'S / I / R Distribution'
-        }
-        subtitle={`Specimen: ${specimen === 'all' ? 'All Specimens' : specimen} · Placeholder preview values`}
-        badge="Member 3 Ready"
-        loading={loading}
-        error={error}
-        empty={!result || result.rows.length === 0}
-      >
-        {result && (
-          <div className="h-80 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={result.rows} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="labCode" tick={{ fill: '#334155', fontSize: 12 }} />
-                <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#475569', fontSize: 12 }} />
-                <Tooltip
-                  formatter={(v, name) => [`${v}%`, name]}
-                  labelFormatter={(code) =>
-                    result.rows.find((r) => r.labCode === code)?.labName || code
-                  }
-                  contentStyle={{ borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px' }}
-                />
-                <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="s" name="Susceptible (%)" fill="#0D9488" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="i" name="Intermediate (%)" fill="#FBBF24" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="r" name="Resistant (%)" fill="#E11D48" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+      {/* Empty notice for taxonomy-only organisms without lab AST rows yet */}
+      {data && !loading && data.rows?.length === 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-xs text-slate-700">
+          <span>
+            <strong className="italic text-[#0F2942]">{organism}</strong> is present in the global microorganism database as a taxonomy/genome record, with no isolate-level laboratory AST rows imported yet.
+          </span>
+          <div className="flex gap-2">
+            <Link to={`/explorer?q=${encodeURIComponent(organism)}`} className="rounded-lg bg-[#0F2942] px-3 py-1.5 font-semibold text-white">
+              Open in Global Explorer
+            </Link>
+            <Link to="/data-center" className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-[#0F2942]">
+              Import Lab AST
+            </Link>
           </div>
-        )}
+        </div>
+      )}
+
+      {/* Compatibility Warning */}
+      {data && (
+        <div
+          className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs ${
+            data.mixed_standards_or_methods
+              ? 'border-amber-200 bg-amber-50 text-amber-950'
+              : 'border-teal-200 bg-teal-50/70 text-teal-950'
+          }`}
+        >
+          {data.mixed_standards_or_methods ? (
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          ) : (
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
+          )}
+          <div>
+            <p className="font-semibold">{data.compatibility_note}</p>
+            <p className="mt-0.5 opacity-85">
+              Standards present: {data.standards_present.join(', ') || 'None'} · Methods present:{' '}
+              {data.methods_present.join(', ') || 'None'}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</div>
+      )}
+
+      <ChartCard
+        title={`Actual S / I / R Comparison — ${data?.organism || organism}`}
+        subtitle="Bars computed strictly from valid Susceptible / Intermediate / Resistant observations separated by standard"
+        badge="Actual Lab Result"
+        loading={loading && !data}
+        empty={chartData.length === 0}
+      >
+        <div className="h-80 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={chartData} margin={{ top: 8, right: 16, left: -12, bottom: 28 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+              <XAxis dataKey="label" tick={{ fill: '#334155', fontSize: 10 }} angle={-20} textAnchor="end" height={58} />
+              <YAxis unit="%" domain={[0, 100]} tick={{ fill: '#475569', fontSize: 11 }} />
+              <Tooltip
+                formatter={(v, name) => [`${v}%`, name]}
+                labelFormatter={(l, items) => items?.[0]?.payload?.full || l}
+                contentStyle={{ borderRadius: '8px', fontSize: '12px' }}
+              />
+              <Legend wrapperStyle={{ fontSize: '12px' }} />
+              <Bar dataKey="Susceptible" fill="#0D9488" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="Intermediate" fill="#FBBF24" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="Resistant" fill="#E11D48" radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </ChartCard>
 
-      {/* Comparison Table */}
-      <section className="space-y-3">
-        <div>
-          <h3 className="text-base font-bold text-[#0F2942]">Laboratory-Wise Comparison Table</h3>
-          <p className="text-xs text-slate-500">
-            Sortable preview showing sample counts, test methods, standards, and S/I/R bars
-          </p>
-        </div>
-        <DataTable
-          columns={columns}
-          rows={result?.rows || []}
-          rowKey={(r) => r.labId}
-          initialSortKey="labCode"
-          pageSize={10}
-        />
+      <section className="space-y-2.5">
+        <h3 className="text-base font-bold text-[#0F2942]">
+          Comparison Breakdown by Antibiotic, Standard &amp; Method
+        </h3>
+        <DataTable columns={columns} rows={data?.rows || []} rowKey={(r, i) => `${r.antibiotic_name}-${r.standard}-${r.method}-${i}`} initialSortKey="valid_sir_count" initialSortDir="desc" pageSize={10} minWidthClass="min-w-[820px]" />
       </section>
+
+      {data?.mic_samples?.length > 0 && (
+        <section className="space-y-2.5">
+          <h3 className="text-base font-bold text-[#0F2942]">
+            Sample Quantitative MIC Observations (mg/L)
+          </h3>
+          <DataTable columns={micCols} rows={data.mic_samples} rowKey={(r) => r.record_id} pageSize={8} minWidthClass="min-w-[800px]" />
+        </section>
+      )}
     </div>
   );
 }

@@ -1,0 +1,56 @@
+[
+  {
+    "key": "cat-fungi",
+    "file": "/images/cat-fungi.jpg",
+    "title": "File:Candida albicans 1964.jpg",
+    "license": "CC0",
+    "artist_html": "Centers for Disease Control and Prevention",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Candida_albicans_1964.jpg",
+    "size_kb": 64
+  },
+  {
+    "key": "cat-genome",
+    "file": "/images/cat-genome.jpg",
+    "title": "File:DNA Helix CPK.jpg",
+    "license": "Public domain",
+    "artist_html": "<a href=\"//commons.wikimedia.org/wiki/User:Ude\" title=\"User:Ude\">Ude</a>",
+    "source_url": "https://commons.wikimedia.org/wiki/File:DNA_Helix_CPK.jpg",
+    "size_kb": 93
+  },
+  {
+    "key": "hero-microbiology",
+    "file": "/images/hero-microbiology.jpg",
+    "title": "File:Biotechnology Research (3617772958).jpg",
+    "license": "CC BY 2.0",
+    "artist_html": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/30369883@N03\">Idaho National Laboratory</a>",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Biotechnology_Research_(3617772958).jpg",
+    "size_kb": 203
+  },
+  {
+    "key": "cat-bacteria",
+    "file": "/images/cat-bacteria.jpg",
+    "title": "File:Escherichia coli EMB.jpg",
+    "license": "CC BY 4.0",
+    "artist_html": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Dihaploidy&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Dihaploidy (page does not exist)\">Gene Drendel</a>",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Escherichia_coli_EMB.jpg",
+    "size_kb": 276
+  },
+  {
+    "key": "cat-virus",
+    "file": "/images/cat-virus.jpg",
+    "title": "File:1136 lores.jpg",
+    "license": "Public domain",
+    "artist_html": "<ul><li>Photo Credit:</li>\n<li>Content Providers(s): CDC/Cynthia Goldsmith</li></ul>",
+    "source_url": "https://commons.wikimedia.org/wiki/File:1136_lores.jpg",
+    "size_kb": 81
+  },
+  {
+    "key": "lab-ast-plate",
+    "file": "/images/lab-ast-plate.jpg",
+    "title": "File:Agar Diffusion Method 1.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist_html": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Sommer36&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Sommer36 (page does not exist)\">Sommer36</a>",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Agar_Diffusion_Method_1.jpg",
+    "size_kb": 102
+  }
+]

@@ -1,53 +1,40 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import {
-  Dna,
-  ExternalLink,
-  RotateCcw,
-  ShieldAlert,
-  BookOpen,
-  AlertTriangle,
-  Loader2,
-} from 'lucide-react';
-import { getAntibiotics } from '../services/api';
-import {
-  DEMO_ANTIBIOTICS,
-  DEMO_ORGANISMS,
-  DEMO_AST_RECORDS,
-  ANTIBIOTIC_CLASSES,
-  AWARE_CLASSIFICATIONS,
-} from '../data/demoData';
+import { Dna, AlertTriangle, Loader2, GitCompareArrows } from 'lucide-react';
+import { fetchLiveAntibiotics, fetchRealAstRecords, REAL_API_BASE_URL } from '../services/realDataApi';
 import PageHeader from '../components/PageHeader';
-import DemoDataBanner from '../components/DemoDataBanner';
+import LiveDataBar from '../components/LiveDataBar';
 import SearchBar from '../components/SearchBar';
 import StatusBadge from '../components/StatusBadge';
-import DataTable from '../components/DataTable';
 import SusceptibilityBar from '../components/SusceptibilityBar';
+import DataTable from '../components/DataTable';
 
 export default function Antibiotics() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(searchParams.get('q') || '');
   const [drugClass, setDrugClass] = useState('all');
-  const [classification, setClassification] = useState('all');
-  const [antibiotics, setAntibiotics] = useState([]);
-  const [selectedCode, setSelectedCode] = useState(searchParams.get('code') || 'MEM');
+  const [payload, setPayload] = useState(null);
+  const [selectedName, setSelectedName] = useState(searchParams.get('q') || '');
+  const [astRecords, setAstRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    getAntibiotics({ search, drugClass, classification })
+    fetchLiveAntibiotics({ search, drug_class: drugClass })
       .then((res) => {
         if (!active) return;
-        setAntibiotics(res);
+        setPayload(res);
         setError(null);
-        if (res.length > 0 && !res.some((d) => d.code === selectedCode)) {
-          setSelectedCode(res[0].code);
+        const list = res.antibiotics || [];
+        if (list.length > 0 && !list.some((d) => d.antibiotic_name === selectedName)) {
+          setSelectedName(list[0].antibiotic_name);
         }
       })
       .catch((err) => {
-        if (active) setError(err.message || 'Unable to load antibiotics.');
+        if (active) setError(`Live API unavailable at ${REAL_API_BASE_URL} (${err.message})`);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -55,343 +42,212 @@ export default function Antibiotics() {
     return () => {
       active = false;
     };
-  }, [search, drugClass, classification]);
+  }, [search, drugClass, reloadKey]);
 
   useEffect(() => {
-    const paramCode = searchParams.get('code');
-    if (paramCode) setSelectedCode(paramCode.toUpperCase());
-  }, [searchParams]);
+    if (!selectedName) return;
+    fetchRealAstRecords({ antibiotic: selectedName, page: 1, page_size: 40 })
+      .then((res) => setAstRecords(res.records || []))
+      .catch(() => setAstRecords([]));
+  }, [selectedName]);
 
-  const selected = antibiotics.find((d) => d.code === selectedCode) || antibiotics[0] || null;
+  const list = payload?.antibiotics || [];
+  const selected = list.find((d) => d.antibiotic_name === selectedName) || list[0] || null;
 
-  const suggestions = DEMO_ANTIBIOTICS.filter((d) => {
-    const q = search.trim().toLowerCase();
-    if (!q) return false;
-    return (
-      d.name.toLowerCase().includes(q) ||
-      d.code.toLowerCase().includes(q) ||
-      d.resistanceGenes.some((g) => g.gene.toLowerCase().includes(q))
-    );
-  }).map((d) => ({ id: d.code, label: `${d.name} (${d.code})`, meta: d.drugClass }));
+  const suggestions = list.slice(0, 8).map((d) => ({
+    id: d.antibiotic_name,
+    label: d.antibiotic_name,
+    meta: d.antibiotic_class,
+  }));
 
-  const associatedAst = selected
-    ? DEMO_AST_RECORDS.filter((r) => r.antibioticCode === selected.code)
-    : [];
-
-  const astColumns = [
-    {
-      key: 'organismId',
-      label: 'Microorganism',
-      sortable: true,
-      render: (row) => {
-        const org = DEMO_ORGANISMS.find((o) => o.id === row.organismId);
-        return (
-          <Link
-            to={`/microorganisms/${row.organismId}`}
-            className="font-semibold italic text-[#0F2942] hover:text-teal-700"
-          >
-            {org?.scientificName || row.organismId}
-          </Link>
-        );
-      },
-    },
-    { key: 'specimen', label: 'Specimen', sortable: true },
-    {
-      key: 'n',
-      label: 'n',
-      sortable: true,
-      align: 'right',
-      render: (row) => <span className="font-mono-data text-xs font-semibold">{row.n}</span>,
-    },
-    {
-      key: 's',
-      label: 'S / I / R (Demo)',
-      sortable: true,
-      render: (row) => (
-        <div className="w-44">
-          <SusceptibilityBar s={row.s} i={row.i} r={row.r} showLabels />
-        </div>
-      ),
-    },
+  const recordCols = [
+    { key: 'record_id', label: 'ID', render: (r) => <span className="font-mono-data text-[11px] text-teal-700">{r.record_id}</span> },
+    { key: 'microorganism', label: 'Microorganism', sortable: true, render: (r) => <span className="italic font-medium text-[#0F2942]">{r.microorganism}</span> },
+    { key: 'susceptibility_result', label: 'Result', sortable: true },
+    { key: 'MIC_value', label: 'MIC', render: (r) => <span className="font-mono-data text-xs">{r.MIC_value ? `${r.measurement_sign || ''}${r.MIC_value} ${r.MIC_unit}` : r.original_MIC_text || '—'}</span> },
+    { key: 'country', label: 'Country', sortable: true, render: (r) => r.country || '—' },
+    { key: 'interpretation_standard', label: 'Standard', render: (r) => r.interpretation_standard || '—' },
   ];
-
-  const handleReset = () => {
-    setSearch('');
-    setDrugClass('all');
-    setClassification('all');
-  };
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Antimicrobial Reference"
-        title="Antibiotic Information"
-        description="Reference directory detailing drug classes, classifications, associated microorganisms, resistance mechanisms, CARD gene links, and linked demonstration AST records."
+        eyebrow="Live Antibiotic Catalogue"
+        title="Antibiotics"
+        description="Dynamically built from actual laboratory AST observations. Only organisms genuinely tested against each antibiotic are listed. CARD genomic resistance genes are displayed separately."
+      />
+
+      <LiveDataBar
+        lastUpdated={payload?.last_updated}
+        recordCount={payload?.total_antibiotics}
+        sourceLabel="BV-BRC AST + CARD v4.0.2 references"
+        categoryLabel="Actual AST + separate genomic ref"
+        onRefreshed={() => setReloadKey((k) => k + 1)}
       />
 
       <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-amber-950">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-        <p className="leading-relaxed">
-          <strong className="font-semibold">Research Reference Only:</strong> This page does not
-          provide medical advice, treatment recommendations, or antibiotic prescribing guidance.
+        <p>
+          <strong>Research Reference Only:</strong> No treatment recommendations or prescribing
+          advice are provided. Do not assume an antibiotic is tested against every organism.
         </p>
       </div>
 
-      <DemoDataBanner compact />
-
-      {/* Search & Filters */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,41,66,0.03)]">
-        <div className="grid gap-3 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <SearchBar
-              value={search}
-              onChange={setSearch}
-              suggestions={suggestions}
-              onSelectSuggestion={(item) => {
-                setSelectedCode(item.id);
-                setSearchParams({ code: item.id });
-                setSearch('');
-              }}
-              placeholder="Search antibiotic, code, or resistance gene (e.g. blaNDM)…"
-              ariaLabel="Search antibiotics"
-            />
-          </div>
-          <div className="md:col-span-4">
-            <select
-              value={drugClass}
-              onChange={(e) => setDrugClass(e.target.value)}
-              aria-label="Filter by antibiotic class"
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-            >
-              <option value="all">All Antibiotic Classes</option>
-              {ANTIBIOTIC_CLASSES.map((cls) => (
-                <option key={cls} value={cls}>
-                  {cls}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="md:col-span-3 flex gap-2">
-            <select
-              value={classification}
-              onChange={(e) => setClassification(e.target.value)}
-              aria-label="Filter by drug classification"
-              className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-            >
-              <option value="all">All AWaRe Classes</option>
-              {AWARE_CLASSIFICATIONS.map((c) => (
-                <option key={c} value={c}>
-                  WHO {c}
-                </option>
-              ))}
-            </select>
-            {(search || drugClass !== 'all' || classification !== 'all') && (
-              <button
-                type="button"
-                onClick={handleReset}
-                className="inline-flex shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-slate-600 hover:bg-slate-50"
-                aria-label="Reset filters"
-              >
-                <RotateCcw className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+      {/* Filters */}
+      <div className="grid gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_2px_10px_rgba(15,41,66,0.03)] md:grid-cols-12">
+        <div className="md:col-span-7">
+          <SearchBar
+            value={search}
+            onChange={setSearch}
+            suggestions={suggestions}
+            onSelectSuggestion={(item) => {
+              setSelectedName(item.id);
+              setSearchParams({ q: item.id });
+            }}
+            placeholder="Search antibiotic or drug class…"
+          />
+        </div>
+        <div className="md:col-span-5">
+          <select
+            value={drugClass}
+            onChange={(e) => setDrugClass(e.target.value)}
+            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm"
+          >
+            <option value="all">All Antibiotic Classes</option>
+            {(payload?.classes || []).map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
         </div>
       </div>
 
       {loading ? (
         <div className="flex h-48 items-center justify-center gap-2 text-sm text-slate-500">
-          <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
-          Loading antibiotics…
+          <Loader2 className="h-5 w-5 animate-spin text-teal-600" />
+          Loading live antibiotic catalogue…
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
-          {error}
-        </div>
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">{error}</div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* List */}
           <div className="lg:col-span-4">
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,41,66,0.03)]">
-              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <span>Antibiotics ({antibiotics.length})</span>
-                <span>Class</span>
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <div className="flex justify-between border-b border-slate-100 bg-slate-50 px-4 py-3 text-xs font-semibold uppercase text-slate-500">
+                <span>Catalogue ({list.length})</span>
+                <span>n</span>
               </div>
-              {antibiotics.length === 0 ? (
-                <p className="px-4 py-10 text-center text-sm text-slate-500">
-                  No matching antibiotics found.
-                </p>
-              ) : (
-                <ul className="custom-scrollbar max-h-[640px] divide-y divide-slate-100 overflow-y-auto">
-                  {antibiotics.map((drug) => {
-                    const active = selected?.code === drug.code;
-                    return (
-                      <li key={drug.code}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedCode(drug.code);
-                            setSearchParams({ code: drug.code });
-                          }}
-                          className={`flex w-full items-start justify-between gap-2 px-4 py-3.5 text-left transition-colors ${
-                            active
-                              ? 'bg-teal-50/80 ring-1 ring-inset ring-teal-200'
-                              : 'hover:bg-slate-50'
-                          }`}
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-[#0F2942]">
-                              {drug.name}
-                            </p>
-                            <p className="mt-0.5 text-xs text-slate-500">
-                              <span className="font-mono-data">{drug.code}</span> · {drug.drugClass}
-                            </p>
-                          </div>
-                          <StatusBadge label={drug.awareClassification} />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+              <ul className="custom-scrollbar max-h-[640px] divide-y divide-slate-100 overflow-y-auto">
+                {list.map((d) => {
+                  const active = selected?.antibiotic_name === d.antibiotic_name;
+                  return (
+                    <li key={`${d.antibiotic_name}-${d.antibiotic_class}`}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedName(d.antibiotic_name);
+                          setSearchParams({ q: d.antibiotic_name });
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition-colors ${
+                          active ? 'bg-teal-50/80 ring-1 ring-inset ring-teal-200' : 'hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-[#0F2942]">
+                            {d.antibiotic_name}
+                          </p>
+                          <p className="truncate text-xs text-slate-500">{d.antibiotic_class}</p>
+                        </div>
+                        <span className="font-mono-data text-xs font-semibold text-slate-600">
+                          {d.total_records.toLocaleString()}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           </div>
 
-          {/* Detail */}
           <div className="space-y-5 lg:col-span-8">
-            {selected ? (
+            {selected && (
               <>
-                <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-[0_1px_3px_rgba(15,41,66,0.04)]">
+                <section className="rounded-xl border border-slate-200 bg-white p-6">
                   <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded bg-[#0F2942] px-2.5 py-0.5 font-mono-data text-xs font-semibold text-teal-300">
-                          {selected.code}
-                        </span>
-                        <StatusBadge
-                          label={`WHO ${selected.awareClassification}`}
-                          variant={selected.awareClassification}
-                        />
-                        <StatusBadge label={selected.route} variant="neutral" />
-                      </div>
-                      <h3 className="mt-3 text-2xl font-bold text-[#0F2942]">{selected.name}</h3>
-                      <p className="text-sm font-medium text-teal-700">{selected.drugClass}</p>
-                    </div>
-                    <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-right">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                        Demo AST Records
+                      <StatusBadge label={selected.antibiotic_class} variant="navy" />
+                      <h3 className="mt-2 text-2xl font-bold text-[#0F2942]">
+                        {selected.antibiotic_name}
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Standards reported: {selected.standards.length ? selected.standards.join(', ') : 'Not reported'} ·{' '}
+                        Methods: {selected.methods.length ? selected.methods.join(', ') : 'Not reported'}
                       </p>
-                      <p className="font-mono-data text-2xl font-bold text-[#0F2942]">
-                        {selected.demoAstRecords.toLocaleString()}
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-right">
+                      <p className="text-[11px] font-semibold uppercase text-slate-500">Actual AST / MIC</p>
+                      <p className="font-mono-data text-lg font-bold text-[#0F2942]">
+                        {selected.total_records.toLocaleString()} / {selected.mic_records.toLocaleString()}
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-5 grid gap-5 md:grid-cols-2">
-                    <div>
-                      <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        <ShieldAlert className="h-4 w-4 text-rose-600" />
-                        Resistance Mechanisms
-                      </h4>
-                      <ul className="mt-2.5 space-y-1.5 text-sm text-slate-700">
-                        {selected.resistanceMechanisms.map((mech) => (
-                          <li key={mech} className="flex items-start gap-2">
-                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
-                            <span>{mech}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        <Dna className="h-4 w-4 text-teal-600" />
-                        Resistance Gene References (CARD)
-                      </h4>
-                      <div className="mt-2.5 flex flex-wrap gap-2">
-                        {selected.resistanceGenes.map((g) => (
-                          <a
-                            key={g.gene}
-                            href={g.cardRef}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 font-mono-data text-xs font-semibold text-teal-900 hover:bg-teal-100"
-                          >
-                            <span>{g.gene}</span>
-                            <ExternalLink className="h-3 w-3 text-teal-700" />
-                          </a>
-                        ))}
-                      </div>
-                    </div>
+                  <div className="mt-4">
+                    <p className="mb-1.5 text-xs font-semibold uppercase text-slate-500">
+                      Observed Phenotypic S / I / R (All tested organisms combined)
+                    </p>
+                    <SusceptibilityBar
+                      s={selected.s_pct}
+                      i={selected.i_pct}
+                      r={selected.r_pct}
+                      showLabels
+                    />
                   </div>
 
                   <div className="mt-5 border-t border-slate-100 pt-4">
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      Associated Microorganisms
+                      Microorganisms Actually Tested Against {selected.antibiotic_name}
                     </h4>
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      {selected.associatedOrganisms.map((name) => {
-                        const match = DEMO_ORGANISMS.find((o) => o.scientificName === name);
-                        return match ? (
-                          <Link
-                            key={name}
-                            to={`/microorganisms/${match.id}`}
-                            className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium italic text-[#0F2942] hover:border-teal-400 hover:bg-teal-50"
-                          >
-                            {name}
-                          </Link>
-                        ) : (
-                          <span
-                            key={name}
-                            className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs italic text-slate-600"
-                          >
-                            {name}
-                          </span>
-                        );
-                      })}
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {selected.organisms_tested.map((org) => (
+                        <Link
+                          key={org}
+                          to={`/ast-comparison?organism=${encodeURIComponent(org)}&antibiotic=${encodeURIComponent(selected.antibiotic_name)}`}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-medium italic text-teal-900 hover:bg-teal-100"
+                        >
+                          {org}
+                          <GitCompareArrows className="h-3 w-3" />
+                        </Link>
+                      ))}
                     </div>
                   </div>
 
-                  <div className="mt-5 border-t border-slate-100 pt-4">
-                    <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      <BookOpen className="h-3.5 w-3.5 text-teal-600" />
-                      Reference Links
-                    </h4>
-                    <ul className="mt-2 space-y-1.5 text-xs">
-                      {selected.references.map((ref) => (
-                        <li key={ref.label}>
-                          <a
-                            href={ref.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-teal-700 hover:text-[#0F2942] hover:underline"
-                          >
-                            <span>{ref.label}</span>
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  {selected.card_references?.length > 0 && (
+                    <div className="mt-5 border-t border-slate-100 pt-4">
+                      <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <Dna className="h-4 w-4 text-teal-600" />
+                        Related CARD Resistance Genes (Genomic Ref — NOT AST)
+                      </h4>
+                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                        {selected.card_references.map((c) => (
+                          <div key={c.aro_accession} className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs">
+                            <p className="font-mono-data font-semibold text-teal-700">
+                              {c.aro_accession} · {c.resistance_gene}
+                            </p>
+                            <p className="text-[11px] text-slate-600">{c.resistance_mechanism}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </section>
 
                 <section className="space-y-2.5">
                   <h4 className="text-sm font-bold text-[#0F2942]">
-                    Associated AST Records (Demonstration Preview)
+                    Sample AST Observations for {selected.antibiotic_name}
                   </h4>
-                  <DataTable
-                    columns={astColumns}
-                    rows={associatedAst}
-                    pageSize={5}
-                    minWidthClass="min-w-[540px]"
-                    emptyMessage="No synthetic AST records linked to this antibiotic yet."
-                  />
+                  <DataTable columns={recordCols} rows={astRecords} rowKey={(r) => r.record_id} pageSize={8} minWidthClass="min-w-[680px]" />
                 </section>
               </>
-            ) : (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
-                Select an antibiotic to view reference details.
-              </div>
             )}
           </div>
         </div>

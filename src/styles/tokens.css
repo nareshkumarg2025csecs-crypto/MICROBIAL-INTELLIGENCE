@@ -1,0 +1,44 @@
+/* Centralized Design System Tokens — MEDICUS / Microbial Intelligence v4.0.0 */
+:root {
+  /* Surfaces */
+  --bg-paper: #f8f8f6;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f2f6fa;
+  --bg-sidebar-top: #0c2237;
+  --bg-sidebar-mid: #0f2942;
+  --bg-sidebar-bottom: #081a2c;
+
+  /* Ink & Text */
+  --text-ink: #1a1a1a;
+  --text-navy: #0f2942;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+
+  /* Brand & Semantic Accents */
+  --accent-teal: #0d9488;
+  --accent-teal-soft: #f0fdfa;
+  --accent-blue: #0284c7;
+  --accent-indigo: #4f46e5;
+  --accent-amber: #d97706;
+  --accent-rose: #e11d48;
+
+  /* Borders & Hairlines */
+  --border-hairline: rgba(15, 41, 66, 0.08);
+  --border-strong: rgba(15, 41, 66, 0.16);
+  --border-focus: #0d9488;
+
+  /* Elevation */
+  --shadow-card: 0 2px 10px rgba(15, 41, 66, 0.03);
+  --shadow-card-hover: 0 14px 32px rgba(15, 41, 66, 0.075);
+
+  /* Geometry */
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --dur-fast: 180ms;
+  --dur-med: 280ms;
+  --dur-slow: 420ms;
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
+}
