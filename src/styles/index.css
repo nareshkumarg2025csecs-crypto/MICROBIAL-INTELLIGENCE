@@ -6,13 +6,13 @@
   --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-paper: #c8c8c8;
+  --color-paper: #f8f8f6;
   --color-ink: #1a1a1a;
-  --color-ink-muted: #404040;
-  --color-line: rgba(0, 0, 0, 0.16);
+  --color-ink-muted: #666666;
+  --color-line: rgba(0, 0, 0, 0.08);
 
-  --color-navy-950: #000000;
-  --color-navy-900: #111111;
+  --color-navy-950: #081829;
+  --color-navy-900: #0f2942;
   --color-navy-800: #163a5c;
   --color-navy-700: #1d4b7a;
   --color-navy-100: #e6eef6;
@@ -35,7 +35,7 @@
   }
 
   body {
-    background-color: #c8c8c8;
+    background-color: #f8f8f6;
     color: #1a1a1a;
     overflow-x: clip;
   }
@@ -59,7 +59,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #000000;
+    outline: 2px solid #0d9488;
     outline-offset: 2px;
   }
 }
@@ -77,32 +77,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Brutalist Editorial Surfaces — Flat Matte & Contrast Black */
+/* Scientific surface tokens */
 .v3-card {
   background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.16);
-  border-radius: 0.75rem;
-  box-shadow: none;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(26, 26, 26, 0.025), 0 6px 20px rgba(8, 24, 41, 0.02);
+  transition: border-color 0.24s ease, box-shadow 0.24s ease, transform 0.24s ease;
 }
 
 .v3-card:hover {
-  border-color: #000000;
-  box-shadow: none;
-}
-
-.orca-headline {
-  font-family: var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: -0.045em;
-  line-height: 0.89;
-}
-
-.orca-card-dark {
-  background: #000000;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
+  border-color: rgba(0, 0, 0, 0.14);
+  box-shadow: 0 10px 28px rgba(8, 24, 41, 0.055);
 }
 
 .vitalis-hairline {
@@ -236,50 +222,34 @@
 }
 
 .pitch-header-surface {
-  background: #000000;
-  color: #ffffff;
-  border: 1px solid #000000;
-  box-shadow: none;
-}
-
-/* Ensure secondary/primary action buttons placed inside the black header bar stay crisp pill contrast */
-.pitch-header-actions a,
-.pitch-header-actions button {
-  border-radius: 9999px;
-}
-
-.pitch-header-actions .bg-\[\#0F2942\],
-.pitch-header-actions .bg-slate-900 {
-  background-color: #ffffff !important;
-  color: #000000 !important;
-  border-color: #ffffff !important;
-}
-
-.pitch-header-actions .bg-\[\#0F2942\]:hover,
-.pitch-header-actions .bg-slate-900:hover {
-  background-color: #e5e5e5 !important;
+  background:
+    radial-gradient(ellipse 62% 110% at 96% 0%, rgba(20, 184, 166, 0.14), transparent 62%),
+    radial-gradient(ellipse 46% 90% at 6% 100%, rgba(2, 132, 199, 0.08), transparent 60%),
+    linear-gradient(135deg, #ffffff 0%, #f8fbfc 100%);
+  border: 1px solid rgba(15, 41, 66, 0.08);
+  box-shadow: 0 1px 3px rgba(15, 41, 66, 0.03), 0 12px 30px rgba(15, 41, 66, 0.035);
 }
 
 .pitch-chart-card {
   position: relative;
   overflow: hidden;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
 }
 
 .pitch-chart-card::before {
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
-  height: 2px;
-  background: #000000;
+  height: 2.5px;
+  background: linear-gradient(90deg, #0f2942 0%, #0d9488 55%, #0284c7 100%);
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.28s ease;
 }
 
 .pitch-chart-card:hover {
-  transform: translateY(-1px);
-  border-color: #000000;
-  box-shadow: none;
+  transform: translateY(-2px);
+  border-color: rgba(13, 148, 136, 0.28);
+  box-shadow: 0 14px 32px rgba(15, 41, 66, 0.075);
 }
 
 .pitch-chart-card:hover::before {

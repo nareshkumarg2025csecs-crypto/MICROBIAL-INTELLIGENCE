@@ -1,24 +1,20 @@
-/* Centralized Design System Tokens — MEDICUS / Microbial Intelligence v4.0.0 (Orca Editorial System) */
+/* Centralized Design System Tokens — MEDICUS / Microbial Intelligence v4.0.0 */
 :root {
-  /* Pay-with-Orca Flat Matte Surfaces */
-  --bg-paper: #c8c8c8;
-  --bg-paper-alt: #cccccc;
+  /* Surfaces */
+  --bg-paper: #f8f8f6;
   --bg-surface: #ffffff;
-  --bg-surface-subtle: #dcdcdc;
-  --bg-panel-black: #000000;
-  --bg-sidebar-top: #000000;
-  --bg-sidebar-mid: #000000;
-  --bg-sidebar-bottom: #000000;
+  --bg-surface-subtle: #f2f6fa;
+  --bg-sidebar-top: #0c2237;
+  --bg-sidebar-mid: #0f2942;
+  --bg-sidebar-bottom: #081a2c;
 
-  /* Deep Charcoal / Off-Black Ink & Contrast White */
+  /* Ink & Text */
   --text-ink: #1a1a1a;
-  --text-black: #000000;
-  --text-navy: #000000;
-  --text-muted: #404040;
-  --text-subtle: #595959;
-  --text-on-black: #ffffff;
+  --text-navy: #0f2942;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
 
-  /* Chromatic & Scientific Accents (used cleanly inside data visualizations & icons) */
+  /* Brand & Semantic Accents */
   --accent-teal: #0d9488;
   --accent-teal-soft: #f0fdfa;
   --accent-blue: #0284c7;
@@ -26,24 +22,23 @@
   --accent-amber: #d97706;
   --accent-rose: #e11d48;
 
-  /* Crisp Brutalist Hairlines (no heavy drop shadows) */
-  --border-hairline: rgba(0, 0, 0, 0.16);
-  --border-strong: rgba(0, 0, 0, 0.34);
-  --border-focus: #000000;
+  /* Borders & Hairlines */
+  --border-hairline: rgba(15, 41, 66, 0.08);
+  --border-strong: rgba(15, 41, 66, 0.16);
+  --border-focus: #0d9488;
 
-  /* Flat Elevation */
-  --shadow-card: none;
-  --shadow-card-hover: none;
+  /* Elevation */
+  --shadow-card: 0 2px 10px rgba(15, 41, 66, 0.03);
+  --shadow-card-hover: 0 14px 32px rgba(15, 41, 66, 0.075);
 
   /* Geometry */
-  --radius-card: 0.75rem;
-  --radius-control: 0.625rem;
-  --radius-notice: 12px;
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
   --radius-pill: 9999px;
 
   /* Motion */
-  --dur-fast: 160ms;
-  --dur-med: 260ms;
-  --dur-slow: 400ms;
+  --dur-fast: 180ms;
+  --dur-med: 280ms;
+  --dur-slow: 420ms;
   --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
 }
