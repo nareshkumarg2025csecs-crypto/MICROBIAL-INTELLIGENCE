@@ -1,12 +1,12 @@
 import axios from 'axios';
 
 export const REAL_API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+  import.meta.env.VITE_API_BASE_URL || ''
 ).replace(/\/$/, '');
 
 const client = axios.create({
   baseURL: REAL_API_BASE_URL,
-  timeout: 25000,
+  timeout: 60000,
   headers: { Accept: 'application/json' },
 });
 

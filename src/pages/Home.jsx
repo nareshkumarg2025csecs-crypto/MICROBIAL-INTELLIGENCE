@@ -33,6 +33,12 @@ import { APP_NAME, APP_VERSION } from '../config/version';
 import { SCIENTIFIC_GALLERY } from '../utils/organismMedia';
 import { getOrganismIcon } from '../components/ScientificIcons';
 import ImageAttribution from '../components/ImageAttribution';
+import {
+  BrandLogoFlat,
+  FlatIconGenome,
+  FlatIconShield,
+  FlatIconMicrobes,
+} from '../components/FlatIcons';
 import SplitText from '../components/reactbits/SplitText';
 import ScrollRevealText from '../components/reactbits/ScrollRevealText';
 import AnimatedContent from '../components/reactbits/AnimatedContent';
@@ -143,14 +149,8 @@ export default function Home() {
         }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span
-              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
-                scrolled ? 'bg-[#0F2942] text-teal-300' : 'bg-white/15 text-teal-200 ring-1 ring-white/25'
-              }`}
-            >
-              <Dna className="h-4 w-4" strokeWidth={1.9} />
-            </span>
+          <Link to="/" className="group flex items-center gap-2.5">
+            <BrandLogoFlat className="h-9 w-9 shrink-0 shadow-md transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3" />
             <div className="leading-tight">
               <span
                 className={`font-display block text-[13px] font-bold tracking-[0.12em] ${
@@ -583,11 +583,13 @@ export default function Home() {
                         className={`h-2 w-2 shrink-0 rounded-full ${
                           s.connection_status === 'connected'
                             ? 'bg-teal-500'
-                            : s.connection_status === 'auth_required'
-                              ? 'bg-amber-400'
-                              : s.connection_status === 'restricted'
-                                ? 'bg-rose-400'
-                                : 'bg-slate-300'
+                            : s.connection_status === 'cached'
+                              ? 'bg-sky-500'
+                              : s.connection_status === 'auth_required'
+                                ? 'bg-amber-400'
+                                : s.connection_status === 'restricted'
+                                  ? 'bg-rose-400'
+                                  : 'bg-slate-300'
                         }`}
                       />
                     </div>
@@ -639,12 +641,12 @@ export default function Home() {
               </p>
               <div className="grid gap-3 sm:grid-cols-3">
                 {[
-                  { label: 'Genomes', val: stats?.genomes, icon: Dna },
-                  { label: 'CARD Genes', val: stats?.legacy_card_genes, icon: ShieldCheck },
-                  { label: 'Distinct Strains', val: stats?.strains, icon: Layers },
+                  { label: 'Genomes', val: stats?.genomes, FlatIcon: FlatIconGenome },
+                  { label: 'CARD Genes', val: stats?.legacy_card_genes, FlatIcon: FlatIconShield },
+                  { label: 'Distinct Strains', val: stats?.strains, FlatIcon: FlatIconMicrobes },
                 ].map((k) => (
-                  <div key={k.label} className="rounded-2xl border border-[#E5E5E0] bg-[#F8F8F6] p-4">
-                    <k.icon className="h-4 w-4 text-teal-700" />
+                  <div key={k.label} className="pitch-chart-card rounded-2xl border border-[#E5E5E0] bg-[#F8F8F6] p-4">
+                    <k.FlatIcon size={28} />
                     <p className="mt-2 font-mono-data text-xl font-bold text-[#1A1A1A]">
                       {typeof k.val === 'number' ? <CountUpMetric value={k.val} /> : '—'}
                     </p>

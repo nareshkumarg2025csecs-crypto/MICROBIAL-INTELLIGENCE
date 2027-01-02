@@ -328,7 +328,7 @@ export default function Microorganisms() {
             const OrgIcon = getOrganismIcon(org.organism_group);
             const vis = getOrganismVisual(org.organism_group);
             return (
-            <SpotlightCard key={org.id} className="flex h-full flex-col overflow-hidden">
+            <SpotlightCard key={org.id} className="flex h-full min-w-0 flex-col overflow-hidden">
               <div className="relative h-20 w-full overflow-hidden bg-[#081829]">
                 <img src={vis.src} alt={vis.alt} loading="lazy" className="h-full w-full object-cover opacity-50 transition-transform duration-500 hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#081829]/85 via-[#081829]/30 to-transparent" />
@@ -337,16 +337,16 @@ export default function Microorganisms() {
                     <OrgIcon className="h-3.5 w-3.5" /> {org.code}
                   </span>
                   <div className="flex flex-wrap justify-end gap-1.5">
-                    {org.has_ast_data ? (
+                    {org.has_ast_data || org.has_phenotypic_amr ? (
                       <StatusBadge label="Lab AST" variant="teal" />
                     ) : (
                       <StatusBadge label={org.quality_state || 'Source-reported'} variant="navy" />
                     )}
-                    <StatusBadge label={org.organism_group || org.category} variant={org.has_ast_data ? 'neutral' : 'teal'} />
+                    <StatusBadge label={org.organism_group || org.category} variant={(org.has_ast_data || org.has_phenotypic_amr) ? 'neutral' : 'teal'} />
                   </div>
                 </div>
               </div>
-              <div className="flex h-full flex-col p-5">
+              <div className="flex flex-1 flex-col p-5">
                 <h3 className="text-lg font-bold italic text-[#0F2942]">
                   {org.scientific_name}
                 </h3>
@@ -432,33 +432,71 @@ export default function Microorganisms() {
                   </>
                 ) : (
                   <>
-                    <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-slate-100 bg-slate-50 p-2.5 text-center text-xs">
-                      <div>
-                        <p className="font-mono-data font-bold text-[#0F2942]">
-                          {(org.strain_count || 0).toLocaleString()}
-                        </p>
-                        <p className="text-[10px] text-slate-500">Strains</p>
+                    {(org.strain_count || 0) > 0 || (org.genome_count || 0) > 0 || (org.amr_count || 0) > 0 ? (
+                      <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-slate-100 bg-slate-50 p-2.5 text-center text-xs">
+                        <div>
+                          <p className="font-mono-data font-bold text-[#0F2942]">
+                            {(org.strain_count || 0).toLocaleString()}
+                          </p>
+                          <p className="text-[10px] text-slate-500">Strains</p>
+                        </div>
+                        <div>
+                          <p className="font-mono-data font-bold text-teal-700">
+                            {(org.genome_count || 0).toLocaleString()}
+                          </p>
+                          <p className="text-[10px] text-slate-500">Genomes</p>
+                        </div>
+                        <div>
+                          <p className="font-mono-data font-bold text-slate-700">
+                            {(org.amr_count || 0).toLocaleString()}
+                          </p>
+                          <p className="text-[10px] text-slate-500">AMR Refs</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-mono-data font-bold text-teal-700">
-                          {(org.genome_count || 0).toLocaleString()}
-                        </p>
-                        <p className="text-[10px] text-slate-500">Genomes</p>
+                    ) : (
+                      <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-slate-100 bg-slate-50 p-2.5 text-center text-xs">
+                        <div>
+                          <p className="font-mono-data font-bold text-[#0F2942]">
+                            {(org.synonym_count || 0).toLocaleString()}
+                          </p>
+                          <p className="text-[10px] text-slate-500">Synonyms</p>
+                        </div>
+                        <div>
+                          <p className="font-mono-data font-bold text-teal-700">
+                            {(org.external_id_count || 0).toLocaleString()}
+                          </p>
+                          <p className="text-[10px] text-slate-500">Ext IDs</p>
+                        </div>
+                        <div>
+                          <p className="font-mono-data font-bold text-slate-700">
+                            {(org.reference_count || 0).toLocaleString()}
+                          </p>
+                          <p className="text-[10px] text-slate-500">Refs</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-mono-data font-bold text-slate-700">
-                          {(org.amr_count || 0).toLocaleString()}
-                        </p>
-                        <p className="text-[10px] text-slate-500">AMR Refs</p>
-                      </div>
-                    </div>
+                    )}
 
                     <div className="mt-4 border-t border-slate-100 pt-3.5">
-                      <p className="text-[11px] leading-snug text-slate-500">
-                        Source-reported taxonomy / metadata. No isolate-level lab AST rows imported yet.
-                      </p>
+                      {org.has_phenotypic_amr && (org.susceptible + org.intermediate + org.resistant > 0) ? (
+                        <>
+                          <div className="mb-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                            <span>Actual Lab S / I / R (BV-BRC)</span>
+                            <span>{org.total_records.toLocaleString()} rows</span>
+                          </div>
+                          <SusceptibilityBar
+                            s={org.susceptible_pct}
+                            i={org.intermediate_pct}
+                            r={org.resistant_pct}
+                            showLabels
+                          />
+                        </>
+                      ) : (
+                        <p className="text-[11px] leading-snug text-slate-500">
+                          Source-reported taxonomy / metadata. No isolate-level lab AST rows imported yet.
+                        </p>
+                      )}
                       {org.global_sources?.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1">
+                        <div className="mt-2.5 flex flex-wrap gap-1">
                           {org.global_sources.map((src) => (
                             <span key={src} className="rounded bg-slate-100 px-1.5 py-0.5 font-mono-data text-[10px] text-slate-600">
                               {src}

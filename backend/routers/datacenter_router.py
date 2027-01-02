@@ -124,6 +124,11 @@ def list_sources():
                 "SELECT COUNT(*) FROM imported_records WHERE source_id = ? AND import_status IN ('imported', 'duplicate', 'needs_review')",
                 (d["id"],),
             ).fetchone()[0]
+            # Include real cached legacy table rows for sources not staged into imported_records
+            if imp_cnt == 0 and d["id"] == "who_glass":
+                imp_cnt = conn.execute("SELECT COUNT(*) FROM who_glass").fetchone()[0]
+            elif imp_cnt == 0 and d["id"] == "cdc":
+                imp_cnt = conn.execute("SELECT COUNT(*) FROM cdc_mic").fetchone()[0]
             fail_cnt = conn.execute(
                 "SELECT COUNT(*) FROM imported_records WHERE source_id = ? AND import_status IN ('failed', 'rejected')",
                 (d["id"],),

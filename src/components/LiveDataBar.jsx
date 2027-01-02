@@ -42,9 +42,10 @@ export default function LiveDataBar({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-[0_1px_2px_rgba(15,41,66,0.03)]">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 text-xs shadow-[0_2px_10px_rgba(15,41,66,0.03)] transition-shadow hover:shadow-[0_6px_18px_rgba(15,41,66,0.05)]">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-teal-800">
+        <span className="inline-flex items-center gap-2 font-semibold text-teal-800">
+          <span className="pitch-live-dot inline-flex h-2 w-2 rounded-full bg-emerald-500" />
           <Radio className="h-3.5 w-3.5 text-teal-600" />
           Live Data Connected
         </span>
@@ -79,7 +80,7 @@ export default function LiveDataBar({
           type="button"
           onClick={handleRefresh}
           disabled={refreshing}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-[#0F2942] transition-colors hover:border-teal-400 hover:bg-teal-50 disabled:opacity-55"
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-gradient-to-b from-white to-slate-50 px-3.5 py-1.5 text-xs font-semibold text-[#0F2942] shadow-sm transition-all hover:-translate-y-0.5 hover:border-teal-400 hover:from-teal-50 hover:to-white disabled:opacity-55"
         >
           <RefreshCw className={`h-3.5 w-3.5 text-teal-700 ${refreshing ? 'animate-spin' : ''}`} />
           {refreshing ? 'Refreshing…' : 'Refresh Data'}

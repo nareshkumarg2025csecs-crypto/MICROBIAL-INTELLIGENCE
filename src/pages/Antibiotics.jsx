@@ -94,7 +94,7 @@ export default function Antibiotics() {
       </div>
 
       {/* Filters */}
-      <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-12">
+      <div className="grid gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_2px_10px_rgba(15,41,66,0.03)] md:grid-cols-12">
         <div className="md:col-span-7">
           <SearchBar
             value={search}

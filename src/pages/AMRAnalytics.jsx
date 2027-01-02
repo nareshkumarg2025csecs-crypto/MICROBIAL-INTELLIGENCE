@@ -20,6 +20,12 @@ import {
 import PageHeader from '../components/PageHeader';
 import LiveDataBar from '../components/LiveDataBar';
 import ChartCard from '../components/ChartCard';
+import {
+  FlatIconASTCompare,
+  FlatIconAnalytics,
+  FlatIconExplorer,
+  FlatIconDataCenter,
+} from '../components/FlatIcons';
 
 export default function AMRAnalytics() {
   const [opts, setOpts] = useState(null);
@@ -75,8 +81,8 @@ export default function AMRAnalytics() {
       />
 
       {/* Filters */}
-      <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
-        <select value={organism} onChange={(e) => setOrganism(e.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+      <div className="grid gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_2px_10px_rgba(15,41,66,0.03)] sm:grid-cols-3">
+        <select value={organism} onChange={(e) => setOrganism(e.target.value)} className="pitch-select rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-sm font-medium text-[#0F2942]">
           <option value="all">All Microorganisms ({opts?.microorganisms?.length || 0})</option>
           {opts?.microorganisms_with_ast?.length ? (
             <>
@@ -93,15 +99,50 @@ export default function AMRAnalytics() {
             (opts?.microorganisms || []).map((o) => <option key={o} value={o}>{o}</option>)
           )}
         </select>
-        <select value={country} onChange={(e) => setCountry(e.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+        <select value={country} onChange={(e) => setCountry(e.target.value)} className="pitch-select rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-sm font-medium text-[#0F2942]">
           <option value="all">All Countries</option>
           {(opts?.countries || []).map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
-        <select value={standard} onChange={(e) => setStandard(e.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+        <select value={standard} onChange={(e) => setStandard(e.target.value)} className="pitch-select rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-sm font-medium text-[#0F2942]">
           <option value="all">All Standards</option>
           {(opts?.standards || []).map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
       </div>
+
+      {data && (() => {
+        const totalRows = data.organism_resistance.reduce((a, b) => a + (b.total || 0), 0);
+        const wtdR = totalRows > 0
+          ? data.organism_resistance.reduce((a, b) => a + (b.r_pct || 0) * (b.total || 0), 0) / totalRows
+          : 0;
+        const indiaCohort = (data.india_vs_international || []).find((c) => c.cohort === 'India');
+        const kpis = [
+          { label: 'Core Lab AST Rows', value: totalRows.toLocaleString(), sub: `${data.organism_resistance.length} core species in view`, accent: 'from-[#0F2942] to-[#1D4B7A]', Icon: FlatIconASTCompare },
+          { label: 'Weighted Resistant %', value: `${wtdR.toFixed(1)}%`, sub: 'BV-BRC Laboratory Method', accent: 'from-rose-600 to-rose-500', Icon: FlatIconAnalytics },
+          { label: 'India Lab Cohort', value: indiaCohort ? indiaCohort.total.toLocaleString() : '0', sub: indiaCohort ? `${indiaCohort.r_pct}% resistant in cohort` : 'Filter adjusted', accent: 'from-teal-700 to-teal-500', Icon: FlatIconExplorer },
+          { label: 'CARD + WHO GLASS', value: `${(data.card_gene_families || []).length} / ${(data.who_glass_india || []).length}`, sub: 'Top families / India trend pts', accent: 'from-indigo-700 to-sky-600', Icon: FlatIconDataCenter },
+        ];
+        return (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {kpis.map(({ label, value, sub, accent, Icon }) => (
+              <div
+                key={label}
+                className="pitch-chart-card group flex items-center gap-3.5 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_2px_10px_rgba(15,41,66,0.03)]"
+              >
+                <div className="shrink-0 rounded-xl bg-slate-50 p-1 ring-1 ring-slate-200/70 transition-transform duration-300 group-hover:scale-110">
+                  <Icon size={38} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-500">{label}</p>
+                  <p className={`bg-gradient-to-r ${accent} bg-clip-text font-display text-2xl font-extrabold tabular-nums text-transparent`}>
+                    {value}
+                  </p>
+                  <p className="truncate text-[11px] text-slate-500">{sub}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
 
       {error && (
         <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">

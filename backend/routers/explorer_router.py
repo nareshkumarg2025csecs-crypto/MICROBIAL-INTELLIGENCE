@@ -247,33 +247,36 @@ def export_microorganisms(
     domain: Optional[str] = None,
     source_id: Optional[str] = None,
     quality_state: Optional[str] = None,
+    limit: int = Query(10000, ge=1, le=50000),
 ):
     """Exports permitted records only (excludes sources where redistribution_allowed = 0)."""
     where, params = _build_explorer_query(q, organism_group, domain, source_id, quality_state)
-    perm_clause = """
-        EXISTS (
-            SELECT 1 FROM data_references r
-            JOIN data_sources ds ON ds.id = r.source_id
-            WHERE r.microorganism_id = m.id AND ds.redistribution_allowed = 1
-        )
-    """
+    perm_clause = "src_agg.sources IS NOT NULL"
     full_where = f"{where} AND {perm_clause}" if where else f"WHERE {perm_clause}"
 
     conn = get_db_connection(DB_PATH)
     try:
         rows = conn.execute(
             f"""
+            WITH src_agg AS (
+                SELECT r.microorganism_id, GROUP_CONCAT(DISTINCT r.source_id) AS sources
+                FROM data_references r
+                JOIN data_sources ds ON ds.id = r.source_id
+                WHERE ds.redistribution_allowed = 1 AND r.microorganism_id IS NOT NULL
+                GROUP BY r.microorganism_id
+            )
             SELECT m.id, m.canonical_taxonomy_id, m.taxonomy_authority, m.scientific_name,
                    m.common_name, m.rank, m.organism_group, m.domain, m.kingdom, m.phylum,
                    m.class_name, m.order_name, m.family, m.genus, m.species, m.subspecies,
                    m.quality_state, m.conflict_notes, m.updated_at,
-                   (SELECT GROUP_CONCAT(DISTINCT r.source_id) FROM data_references r JOIN data_sources ds ON ds.id=r.source_id WHERE r.microorganism_id=m.id AND ds.redistribution_allowed=1) AS sources
+                   src_agg.sources AS sources
             FROM microorganisms m
+            LEFT JOIN src_agg ON src_agg.microorganism_id = m.id
             {full_where}
             ORDER BY m.scientific_name
-            LIMIT 10000
+            LIMIT ?
             """,
-            params,
+            (*params, limit),
         ).fetchall()
     finally:
         conn.close()

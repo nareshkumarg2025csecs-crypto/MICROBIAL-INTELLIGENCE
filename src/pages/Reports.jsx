@@ -11,6 +11,8 @@ import {
 import PageHeader from '../components/PageHeader';
 import LiveDataBar from '../components/LiveDataBar';
 import StatusBadge from '../components/StatusBadge';
+import StatCard from '../components/StatCard';
+import { FlatIconASTCompare, FlatIconAnalytics, FlatIconExplorer, FlatIconReports } from '../components/FlatIcons';
 
 export default function Reports() {
   const [opts, setOpts] = useState(null);
@@ -189,8 +191,8 @@ export default function Reports() {
       />
 
       {/* Filter builder */}
-      <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-6">
-        <select value={filters.organism} onChange={(e) => setFilters({ ...filters, organism: e.target.value })} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+      <div className="grid gap-3 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_2px_10px_rgba(15,41,66,0.03)] sm:grid-cols-2 lg:grid-cols-6">
+        <select value={filters.organism} onChange={(e) => setFilters({ ...filters, organism: e.target.value })} className="pitch-select rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-sm text-[#0F2942]">
           <option value="all">All Microorganisms ({opts?.microorganisms?.length || 0})</option>
           {opts?.microorganisms_with_ast?.length ? (
             <>
@@ -222,6 +224,15 @@ export default function Reports() {
         <input type="number" placeholder="Year From" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
         <input type="number" placeholder="Year To" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
       </div>
+
+      {report && (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard label="Matching Lab AST" numericValue={report.total_observations || 0} subtext="Live BV-BRC Laboratory Method" flatIcon={FlatIconASTCompare} tag="Filtered" />
+          <StatCard label="Records With MIC" numericValue={report.records_with_mic || 0} subtext="Numeric concentration values" flatIcon={FlatIconAnalytics} tag="MIC" />
+          <StatCard label="Standards Included" numericValue={(report.standards_included || []).length} subtext={(report.standards_included || []).join(', ') || 'None'} flatIcon={FlatIconExplorer} tag="Standards" />
+          <StatCard label="Export Sample Rows" numericValue={(report.records || []).length} subtext="Ready for CSV / PDF download" flatIcon={FlatIconReports} tag="Export" />
+        </div>
+      )}
 
       {error && (
         <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">

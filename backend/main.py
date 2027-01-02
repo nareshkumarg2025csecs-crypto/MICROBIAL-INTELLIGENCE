@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -42,6 +43,7 @@ app = FastAPI(
     version="2.0.0",
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -447,6 +449,25 @@ def list_microorganisms(
             strain_counts = dict(conn.execute("SELECT microorganism_id, COUNT(*) FROM microorganism_strains GROUP BY microorganism_id").fetchall())
             genome_counts = dict(conn.execute("SELECT microorganism_id, COUNT(*) FROM microorganism_genomes GROUP BY microorganism_id").fetchall())
             amr_counts = dict(conn.execute("SELECT microorganism_id, COUNT(*) FROM antimicrobial_resistance WHERE microorganism_id IS NOT NULL GROUP BY microorganism_id").fetchall())
+            pheno_sir = {
+                r[0]: {"total": r[1], "s": r[2], "i": r[3], "r": r[4], "na": r[5]}
+                for r in conn.execute(
+                    """
+                    SELECT microorganism_id,
+                           COUNT(*) AS total,
+                           SUM(CASE WHEN phenotype='Susceptible' THEN 1 ELSE 0 END) AS s,
+                           SUM(CASE WHEN phenotype='Intermediate' THEN 1 ELSE 0 END) AS i,
+                           SUM(CASE WHEN phenotype='Resistant' THEN 1 ELSE 0 END) AS r,
+                           SUM(CASE WHEN phenotype='Not available' OR phenotype IS NULL THEN 1 ELSE 0 END) AS na
+                    FROM antimicrobial_resistance
+                    WHERE evidence_type='phenotypic' AND microorganism_id IS NOT NULL
+                    GROUP BY microorganism_id
+                    """
+                ).fetchall()
+            }
+            syn_counts = dict(conn.execute("SELECT microorganism_id, COUNT(*) FROM microorganism_synonyms GROUP BY microorganism_id").fetchall())
+            ext_counts = dict(conn.execute("SELECT microorganism_id, COUNT(*) FROM microorganism_external_ids GROUP BY microorganism_id").fetchall())
+            ref_counts = dict(conn.execute("SELECT microorganism_id, COUNT(*) FROM data_references WHERE microorganism_id IS NOT NULL GROUP BY microorganism_id").fetchall())
             char_grams = dict(conn.execute("SELECT microorganism_id, MAX(gram_stain) FROM microorganism_characteristics GROUP BY microorganism_id").fetchall())
             ref_sources = dict(conn.execute("SELECT microorganism_id, GROUP_CONCAT(DISTINCT source_id) FROM data_references GROUP BY microorganism_id").fetchall())
 
@@ -457,6 +478,10 @@ def list_microorganisms(
                 gd["strain_count"] = strain_counts.get(mid, 0)
                 gd["genome_count"] = genome_counts.get(mid, 0)
                 gd["amr_count"] = amr_counts.get(mid, 0)
+                gd["pheno_sir"] = pheno_sir.get(mid)
+                gd["synonym_count"] = syn_counts.get(mid, 0)
+                gd["external_id_count"] = ext_counts.get(mid, 0)
+                gd["reference_count"] = ref_counts.get(mid, 0)
                 gd["char_gram"] = char_grams.get(mid)
                 gd["global_sources"] = ref_sources.get(mid)
                 global_rows.append(gd)
@@ -497,6 +522,9 @@ def list_microorganisms(
                 "strain_count": ginfo["strain_count"] if ginfo else r["unique_isolates"],
                 "genome_count": ginfo["genome_count"] if ginfo else 0,
                 "amr_count": ginfo["amr_count"] if ginfo else r["total_records"],
+                "synonym_count": ginfo["synonym_count"] if ginfo else 0,
+                "external_id_count": ginfo["external_id_count"] if ginfo else 0,
+                "reference_count": ginfo["reference_count"] if ginfo else 0,
                 "susceptible": r["susceptible"],
                 "intermediate": r["intermediate"],
                 "resistant": r["resistant"],
@@ -557,7 +585,8 @@ def list_microorganisms(
                     else f"{ginfo.get('organism_group') or 'Microorganism'} taxonomy record imported from connected global scientific databases."
                 ),
                 "has_ast_data": False,
-                "total_records": 0,
+                "has_phenotypic_amr": bool(ginfo.get("pheno_sir") and ginfo["pheno_sir"]["total"] > 0),
+                "total_records": ginfo["pheno_sir"]["total"] if ginfo.get("pheno_sir") else 0,
                 "unique_isolates": ginfo["strain_count"],
                 "country_count": 0,
                 "india_records": 0,
@@ -565,13 +594,28 @@ def list_microorganisms(
                 "strain_count": ginfo["strain_count"],
                 "genome_count": ginfo["genome_count"],
                 "amr_count": ginfo["amr_count"],
-                "susceptible": 0,
-                "intermediate": 0,
-                "resistant": 0,
-                "not_available": 0,
-                "susceptible_pct": 0.0,
-                "intermediate_pct": 0.0,
-                "resistant_pct": 0.0,
+                "synonym_count": ginfo["synonym_count"],
+                "external_id_count": ginfo["external_id_count"],
+                "reference_count": ginfo["reference_count"],
+                "susceptible": ginfo["pheno_sir"]["s"] if ginfo.get("pheno_sir") else 0,
+                "intermediate": ginfo["pheno_sir"]["i"] if ginfo.get("pheno_sir") else 0,
+                "resistant": ginfo["pheno_sir"]["r"] if ginfo.get("pheno_sir") else 0,
+                "not_available": ginfo["pheno_sir"]["na"] if ginfo.get("pheno_sir") else 0,
+                "susceptible_pct": (
+                    round((ginfo["pheno_sir"]["s"] / max(1, ginfo["pheno_sir"]["s"] + ginfo["pheno_sir"]["i"] + ginfo["pheno_sir"]["r"])) * 100, 1)
+                    if ginfo.get("pheno_sir") and (ginfo["pheno_sir"]["s"] + ginfo["pheno_sir"]["i"] + ginfo["pheno_sir"]["r"]) > 0
+                    else 0.0
+                ),
+                "intermediate_pct": (
+                    round((ginfo["pheno_sir"]["i"] / max(1, ginfo["pheno_sir"]["s"] + ginfo["pheno_sir"]["i"] + ginfo["pheno_sir"]["r"])) * 100, 1)
+                    if ginfo.get("pheno_sir") and (ginfo["pheno_sir"]["s"] + ginfo["pheno_sir"]["i"] + ginfo["pheno_sir"]["r"]) > 0
+                    else 0.0
+                ),
+                "resistant_pct": (
+                    round((ginfo["pheno_sir"]["r"] / max(1, ginfo["pheno_sir"]["s"] + ginfo["pheno_sir"]["i"] + ginfo["pheno_sir"]["r"])) * 100, 1)
+                    if ginfo.get("pheno_sir") and (ginfo["pheno_sir"]["s"] + ginfo["pheno_sir"]["i"] + ginfo["pheno_sir"]["r"]) > 0
+                    else 0.0
+                ),
                 "date_range": "Taxonomy / Metadata",
                 "sources": (ginfo.get("global_sources") or "global_db").upper(),
                 "global_sources": ginfo["global_sources"].split(",") if ginfo.get("global_sources") else [],
@@ -582,6 +626,19 @@ def list_microorganisms(
         # Compute available filter facets from ALL organisms before filtering
         available_letters = sorted({x["scientific_name"].lstrip("[")[0].upper() for x in results if x["scientific_name"].lstrip("[")})
         available_groups = sorted({x["organism_group"] for x in results if x.get("organism_group")})
+
+        # Sort richest organisms first (legacy AST -> extended phenotypic AMR -> genomes/strains -> refs/synonyms)
+        results.sort(
+            key=lambda x: (
+                0 if x["has_ast_data"] else 1,
+                -(x.get("amr_count") or 0),
+                -(x.get("genome_count") or 0),
+                -(x.get("strain_count") or 0),
+                -(x.get("reference_count") or 0),
+                -(x.get("synonym_count") or 0),
+                x["scientific_name"].lower(),
+            )
+        )
 
         # Apply filters
         filtered = []

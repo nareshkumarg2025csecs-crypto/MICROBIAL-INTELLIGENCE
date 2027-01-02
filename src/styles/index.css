@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -192,9 +193,90 @@
   animation: fadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes pitchPageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.pitch-page-enter {
+  animation: pitchPageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pitchPulseDot {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(20, 184, 166, 0);
+  }
+}
+
+.pitch-live-dot {
+  animation: pitchPulseDot 2.1s ease-in-out infinite;
+}
+
+.pitch-header-surface {
+  background:
+    radial-gradient(ellipse 62% 110% at 96% 0%, rgba(20, 184, 166, 0.14), transparent 62%),
+    radial-gradient(ellipse 46% 90% at 6% 100%, rgba(2, 132, 199, 0.08), transparent 60%),
+    linear-gradient(135deg, #ffffff 0%, #f8fbfc 100%);
+  border: 1px solid rgba(15, 41, 66, 0.08);
+  box-shadow: 0 1px 3px rgba(15, 41, 66, 0.03), 0 12px 30px rgba(15, 41, 66, 0.035);
+}
+
+.pitch-chart-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.pitch-chart-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, #0f2942 0%, #0d9488 55%, #0284c7 100%);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.pitch-chart-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(13, 148, 136, 0.28);
+  box-shadow: 0 14px 32px rgba(15, 41, 66, 0.075);
+}
+
+.pitch-chart-card:hover::before {
+  opacity: 1;
+}
+
+.pitch-select {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.pitch-select:hover {
+  border-color: rgba(13, 148, 136, 0.45);
+  background-color: #ffffff;
+}
+
+.pitch-select:focus {
+  border-color: #0d9488;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.16);
+  outline: none;
+}
+
 /* Strict reduced-motion support */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
+  .pitch-page-enter,
+  .pitch-live-dot,
   .v3-shiny-text,
   .v3-aurora-layer,
   .v3-skeleton {

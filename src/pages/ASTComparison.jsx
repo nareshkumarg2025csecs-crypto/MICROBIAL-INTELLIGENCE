@@ -177,7 +177,7 @@ export default function ASTComparison() {
       />
 
       {/* Filters */}
-      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+      <div className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_2px_10px_rgba(15,41,66,0.03)]">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
             <label className="mb-1 block text-[11px] font-semibold uppercase text-slate-500">Microorganism</label>

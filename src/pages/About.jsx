@@ -1,39 +1,47 @@
 import React, { useState } from 'react';
 import {
-  Target,
-  FlaskConical,
-  Users,
-  BookOpen,
   ExternalLink,
   Mail,
   CheckCircle2,
   Loader2,
+  ShieldCheck,
+  Send,
 } from 'lucide-react';
 import { submitContactMessage } from '../services/api';
-import { TEAM_MEMBERS } from '../data/demoData';
 import PageHeader from '../components/PageHeader';
-import StatusBadge from '../components/StatusBadge';
 import ImageAttribution from '../components/ImageAttribution';
+import {
+  FlatIconTarget,
+  FlatIconMicrobes,
+  FlatIconPublication,
+  FlatIconReports,
+  FlatIconShield,
+} from '../components/FlatIcons';
 
 const DATA_SOURCES = [
   {
-    name: 'CARD — Comprehensive Antibiotic Resistance Database',
-    description: 'Reference ontology and curated resistance gene metadata.',
+    name: 'BV-BRC (Bacterial & Viral Bioinformatics Resource Center)',
+    description: 'Laboratory Method phenotypic AST isolates, strain metadata & genomes.',
+    url: 'https://www.bv-brc.org/',
+  },
+  {
+    name: 'CARD v4.0.2 — Comprehensive Antibiotic Resistance Database',
+    description: 'Reference ontology and curated resistance gene families (CC BY 4.0).',
     url: 'https://card.mcmaster.ca/',
   },
   {
-    name: 'WHO Bacterial Priority Pathogens List & AWaRe',
-    description: 'Global pathogen prioritization and antimicrobial stewardship classification.',
+    name: 'WHO GLASS / Global Health Observatory & AWaRe',
+    description: 'Global pathogen prioritization and country-level surveillance benchmarks.',
     url: 'https://www.who.int/initiatives/glass',
   },
   {
-    name: 'NCBI Taxonomy Browser',
-    description: 'Standardized taxonomic hierarchy for bacterial species profiles.',
+    name: 'NCBI Taxonomy & Datasets v2 · UniProt · GBIF · ICTV',
+    description: 'Multi-kingdom taxonomy hierarchies, viral species lists, and identifiers.',
     url: 'https://www.ncbi.nlm.nih.gov/taxonomy',
   },
   {
     name: 'CLSI & EUCAST Reference Standards',
-    description: 'Frameworks referenced for naming AST interpretation standards.',
+    description: 'Clinical breakpoint frameworks referenced for AST interpretation labels.',
     url: 'https://www.eucast.org/clinical_breakpoints',
   },
 ];
@@ -81,104 +89,74 @@ export default function About() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Project Documentation"
+        eyebrow="Platform Documentation"
         title="About MICROBIAL INTELLIGENCE"
-        description="Multi-Laboratory Microbial & AMR Intelligence Platform — objectives, research significance, public reference sources, team roles, and contact form."
+        description="Unified Multi-Kingdom Microorganism & AMR Research Platform — architecture principles, scientific provenance guarantees, connected reference sources, and research inquiries."
       />
 
       {/* Overview & Significance */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white p-6">
-          <div className="flex items-center gap-2 text-[#0F2942]">
-            <Target className="h-5 w-5 text-teal-600" />
-            <h3 className="text-base font-bold">Project Overview &amp; Objectives</h3>
+        <section className="pitch-chart-card rounded-2xl border border-slate-200/90 bg-white p-6">
+          <div className="flex items-center gap-3 text-[#0F2942]">
+            <FlatIconTarget size={34} />
+            <h3 className="font-display text-base font-bold">Project Overview &amp; Objectives</h3>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            MICROBIAL INTELLIGENCE brings structured antimicrobial susceptibility testing (AST)
-            exploration and antimicrobial resistance (AMR) trend visualization into one consistent
-            web interface for multi-laboratory biomedical research teams.
+            MICROBIAL INTELLIGENCE unifies global microorganism taxonomy, strain-isolated genome
+            metadata, and laboratory antimicrobial susceptibility testing (AST) into one traceable,
+            auditable research workbench.
           </p>
-          <ul className="mt-4 space-y-2 text-sm text-slate-700">
+          <ul className="mt-4 space-y-2.5 text-sm text-slate-700">
             {[
-              'Standardize how microorganisms, antibiotics, and AST records are browsed.',
-              'Support transparent laboratory-wise comparison workflows with sample counts.',
-              'Provide credible links to CARD, WHO, NCBI, CLSI, and EUCAST documentation.',
-              'Maintain strict separation between frontend UI, backend APIs, and analytics.',
+              'Standardize multi-kingdom microorganisms across Bacteria, Fungi, Viruses, Archaea, Parasites, Yeasts, and Protozoa.',
+              'Preserve missing biological attributes strictly as NULL without fabrication.',
+              'Keep isolate-level lab AST, CARD resistance ontology, WHO GLASS surveillance, and exploratory ML strictly separated.',
+              'Maintain immutable raw staging records and full source provenance.',
             ].map((item) => (
-              <li key={item} className="flex items-start gap-2">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" />
+              <li key={item} className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6">
-          <div className="flex items-center gap-2 text-[#0F2942]">
-            <FlaskConical className="h-5 w-5 text-teal-600" />
-            <h3 className="text-base font-bold">Research Significance</h3>
+        <section className="pitch-chart-card rounded-2xl border border-slate-200/90 bg-white p-6">
+          <div className="flex items-center gap-3 text-[#0F2942]">
+            <FlatIconMicrobes size={34} />
+            <h3 className="font-display text-base font-bold">Research Significance &amp; Provenance</h3>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            Antimicrobial resistance is a global public health challenge requiring consistent data
-            curation across diverse diagnostic centers. By keeping datasets, analytical logic, and
-            visual presentation modular, research teams can validate susceptibility comparisons
-            before sharing findings.
+            Antimicrobial resistance surveillance spans incompatible formats across dozens of
+            public repositories. Modular validation, strain isolation, and license-aware export
+            controls allow microbiologists to inspect provenance before drawing comparisons.
           </p>
-          <div className="mt-4 rounded-lg border border-teal-200 bg-teal-50/70 p-4 text-xs leading-relaxed text-teal-950">
-            <strong>Scientific Integrity:</strong> All microorganism records, genome metadata, and
-            AST observations in the live modules are <strong>real public laboratory &amp; scientific
-            datasets</strong> retrieved across international platforms and countries (BV-BRC, NCBI,
-            EMBL-EBI, CARD v4.0.2, WHO GLASS, CDC, UniProt, GBIF, Europe PMC). Only the{' '}
-            <strong>ML comparison/prediction model outputs</strong> (and legacy dashboard preview
-            widgets) are synthetic/model-generated and are kept strictly separated from real lab
-            results.
+          <div className="mt-4 flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50/75 p-4 text-xs leading-relaxed text-teal-950">
+            <FlatIconShield size={30} />
+            <div>
+              <strong>Scientific Integrity:</strong> All microorganism records, genome metadata, and
+              AST observations across the platform are <strong>real public laboratory &amp;
+              scientific datasets</strong> (BV-BRC, NCBI, EMBL-EBI, CARD v4.0.2, WHO GLASS, CDC,
+              UniProt, GBIF, ICTV MSL41, AMR for R, Europe PMC). Only the{' '}
+              <strong>exploratory ML benchmark/prediction model outputs</strong> are synthetic and
+              non-clinical, and are strictly isolated from laboratory data.
+            </div>
           </div>
         </section>
       </div>
 
-      {/* Team Members */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
-        <div className="mb-4 flex items-center gap-2 text-[#0F2942]">
-          <Users className="h-5 w-5 text-teal-600" />
-          <h3 className="text-base font-bold">Team Responsibilities</h3>
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
-          {TEAM_MEMBERS.map((member) => (
-            <div
-              key={member.role}
-              className={`rounded-xl border p-4 ${
-                member.role === 'Member 2'
-                  ? 'border-teal-300 bg-teal-50/40'
-                  : 'border-slate-200 bg-[#F8FAFC]'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-data text-xs font-semibold text-teal-700">
-                  {member.role}
-                </span>
-                {member.role === 'Member 2' && <StatusBadge label="This Module" variant="teal" />}
-              </div>
-              <h4 className="mt-2 text-sm font-bold text-[#0F2942]">{member.title}</h4>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                {member.responsibilities}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Data Sources & Contact Form */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-5">
-          <div className="flex items-center gap-2 text-[#0F2942]">
-            <BookOpen className="h-5 w-5 text-teal-600" />
-            <h3 className="text-base font-bold">Reference Data Sources</h3>
+        <section className="pitch-chart-card rounded-2xl border border-slate-200/90 bg-white p-6 lg:col-span-5">
+          <div className="flex items-center gap-3 text-[#0F2942]">
+            <FlatIconPublication size={34} />
+            <h3 className="font-display text-base font-bold">Connected Reference Sources</h3>
           </div>
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-4 space-y-2.5">
             {DATA_SOURCES.map((src) => (
               <li
                 key={src.name}
-                className="rounded-lg border border-slate-100 bg-slate-50/70 p-3.5"
+                className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5 transition-colors hover:border-teal-200 hover:bg-teal-50/30"
               >
                 <a
                   href={src.url}
@@ -195,15 +173,16 @@ export default function About() {
           </ul>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-7">
-          <div className="flex items-center gap-2 text-[#0F2942]">
-            <Mail className="h-5 w-5 text-teal-600" />
-            <h3 className="text-base font-bold">Contact &amp; Integration Inquiry</h3>
+        <section className="pitch-chart-card rounded-2xl border border-slate-200/90 bg-white p-6 lg:col-span-7">
+          <div className="flex items-center gap-3 text-[#0F2942]">
+            <FlatIconReports size={34} />
+            <div>
+              <h3 className="font-display text-base font-bold">Research &amp; Integration Inquiry</h3>
+              <p className="text-xs text-slate-500">
+                Validated inquiry form &mdash; submissions are validated locally in the browser (no external email relay configured).
+              </p>
+            </div>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Validated form prepared for Member 1&apos;s optional contact endpoint. Currently operates
-            locally in demonstration mode.
-          </p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -219,12 +198,8 @@ export default function About() {
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Dr. A. Researcher"
-                  className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
-                    errors.name
-                      ? 'border-rose-400 bg-rose-50/40 focus:ring-rose-200'
-                      : 'border-slate-200 bg-slate-50 focus:border-teal-500 focus:bg-white focus:ring-teal-500/20'
-                  }`}
+                  placeholder="Dr. A. Sharma"
+                  className="pitch-select w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2 text-sm text-slate-800"
                 />
                 {errors.name && <p className="mt-1 text-xs text-rose-600">{errors.name}</p>}
               </div>
@@ -241,12 +216,8 @@ export default function About() {
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="name@institution.org"
-                  className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
-                    errors.email
-                      ? 'border-rose-400 bg-rose-50/40 focus:ring-rose-200'
-                      : 'border-slate-200 bg-slate-50 focus:border-teal-500 focus:bg-white focus:ring-teal-500/20'
-                  }`}
+                  placeholder="researcher@institute.org"
+                  className="pitch-select w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2 text-sm text-slate-800"
                 />
                 {errors.email && <p className="mt-1 text-xs text-rose-600">{errors.email}</p>}
               </div>
@@ -263,12 +234,12 @@ export default function About() {
                 id="contact-role"
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                className="pitch-select w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2 text-sm text-slate-800"
               >
-                <option value="Researcher">Researcher</option>
-                <option value="Laboratory Partner">Laboratory Partner</option>
-                <option value="Backend Collaborator">Backend Collaborator (Member 1)</option>
-                <option value="Analytics Collaborator">Analytics Collaborator (Member 3)</option>
+                <option value="Researcher">Microbiology Researcher</option>
+                <option value="Lab Lead">Laboratory Data Manager</option>
+                <option value="Bioinformatician">Bioinformatics / Data Engineer</option>
+                <option value="Evaluator">Academic Evaluator / Reviewer</option>
               </select>
             </div>
 
@@ -284,42 +255,54 @@ export default function About() {
                 rows={4}
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
-                placeholder="Share dataset questions, API integration details, or feedback…"
-                className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
-                  errors.message
-                    ? 'border-rose-400 bg-rose-50/40 focus:ring-rose-200'
-                    : 'border-slate-200 bg-slate-50 focus:border-teal-500 focus:bg-white focus:ring-teal-500/20'
-                }`}
+                placeholder="Describe dataset onboarding questions, institutional collaborations, or feedback…"
+                className="pitch-select w-full rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2 text-sm text-slate-800"
               />
               {errors.message && <p className="mt-1 text-xs text-rose-600">{errors.message}</p>}
             </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#0F2942] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#163A5C] disabled:opacity-60"
-            >
-              {submitting && <Loader2 className="h-4 w-4 animate-spin text-teal-300" />}
-              <span>{submitting ? 'Validating…' : 'Submit Message'}</span>
-            </button>
-
             {submitResult && (
               <div
-                className={`flex items-start gap-2 rounded-lg border px-4 py-3 text-xs ${
+                className={`flex items-start gap-2 rounded-xl border p-3 text-xs ${
                   submitResult.ok
                     ? 'border-teal-200 bg-teal-50 text-teal-900'
                     : 'border-rose-200 bg-rose-50 text-rose-900'
                 }`}
               >
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
-                <p>{submitResult.message}</p>
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{submitResult.message}</span>
               </div>
             )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center gap-2 rounded-full bg-[#0F2942] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#163A5C] disabled:opacity-60"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Sending…
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4 text-teal-300" />
+                  <span>Submit Inquiry</span>
+                </>
+              )}
+            </button>
           </form>
         </section>
       </div>
 
-      <ImageAttribution />
+      {/* Media Licensing & Scientific Credits */}
+      <div className="pitch-chart-card rounded-2xl border border-slate-200/90 bg-white p-5">
+        <div className="mb-3 flex items-center gap-2.5 text-[#0F2942]">
+          <ShieldCheck className="h-4 w-4 text-teal-600" />
+          <h3 className="font-display text-sm font-bold">Open-License Media &amp; Dataset Attributions</h3>
+        </div>
+        <ImageAttribution />
+      </div>
     </div>
   );
 }

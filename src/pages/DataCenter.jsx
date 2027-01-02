@@ -62,6 +62,7 @@ const TABS = [
 const STATUS_BADGE = {
   connected: 'teal',
   configured: 'teal',
+  cached: 'navy',
   open_public_access: 'teal',
   completed: 'teal',
   completed_with_errors: 'Watch',
@@ -491,7 +492,7 @@ export default function DataCenter() {
 
       {/* Live Visual Breakdown Charts */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="v3-card p-5">
+        <div className="v3-card pitch-chart-card p-5">
           <div className="mb-3 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-[#0F2942]">Canonical Taxa by Organism Group</h3>
@@ -516,7 +517,7 @@ export default function DataCenter() {
           </div>
         </div>
 
-        <div className="v3-card p-5">
+        <div className="v3-card pitch-chart-card p-5">
           <div className="mb-3 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-[#0F2942]">AMR Records by Evidence Category</h3>

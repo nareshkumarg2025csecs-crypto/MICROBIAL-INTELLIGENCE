@@ -19,7 +19,7 @@ import {
  * Set VITE_API_BASE_URL in `.env` (defaults to http://localhost:8000).
  * Set VITE_USE_MOCK_DATA=false once backend endpoints are agreed and running.
  */
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(
   /\/$/,
   ''
 );

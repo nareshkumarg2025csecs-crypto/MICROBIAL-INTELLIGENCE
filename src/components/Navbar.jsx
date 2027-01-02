@@ -131,7 +131,7 @@ export default function Navbar({ onMenuOpen }) {
         </div>
       </div>
 
-      {/* Right: Search, Demo Badge, Notifications, Profile */}
+      {/* Right: Search, Live Data Badge, Notifications, Profile */}
       <div className="flex items-center gap-2.5 sm:gap-3">
         <div className="hidden w-60 md:block lg:w-72">
           <SearchBar
@@ -151,10 +151,10 @@ export default function Navbar({ onMenuOpen }) {
 
         <Link
           to="/data-center"
-          className="hidden items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-800 transition-colors hover:bg-teal-100 xl:inline-flex"
+          className="hidden items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-[11px] font-semibold text-teal-800 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-teal-100 xl:inline-flex"
           title="Real public laboratory AST & scientific records across countries and platforms (ML model predictions labeled separately)"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
+          <span className="pitch-live-dot h-2 w-2 rounded-full bg-teal-500" />
           Live Lab Data
         </Link>
 
