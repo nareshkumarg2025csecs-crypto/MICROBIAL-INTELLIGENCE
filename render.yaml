@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: microbial-intelligence-api
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: CORS_ORIGINS
+        value: https://microbial-intelligence.vercel.app
+      - key: AUTH_SECRET_KEY
+        generateValue: true
+      - key: NCBI_API_KEY
+        sync: false
+      - key: BACDIVE_USERNAME
+        sync: false
+      - key: BACDIVE_PASSWORD
+        sync: false
+      - key: LPSN_USERNAME
+        sync: false
+      - key: LPSN_PASSWORD
+        sync: false
+      - key: AMRNET_API_KEY
+        sync: false
+      - key: MYCOBANK_API_KEY
+        sync: false
